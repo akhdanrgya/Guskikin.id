@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { ShareActions } from '@/components/shared/ShareActions'
+import { RelatedContentSection } from '@/components/shared/RelatedContentSection'
 import {
   formatEventDate,
   formatEventDay,
@@ -15,6 +16,7 @@ import {
   getEventStatusLabel,
   getEventTypeLabel,
   getMapURL,
+  getRelatedEvents,
   isEventMedia,
 } from '@/lib/events'
 
@@ -41,6 +43,7 @@ export default async function AgendaDetailPage({ params }: PageProps) {
   const mapURL = getMapURL(event)
   const imageURL = getEventImageURL(event.poster)
   const media = isEventMedia(event.poster) ? event.poster : null
+  const relatedEvents = await getRelatedEvents(event)
   const location = [event.venue, event.address, event.city].filter(Boolean).join(', ')
   const structuredData = {
     '@context': 'https://schema.org',
@@ -86,6 +89,19 @@ export default async function AgendaDetailPage({ params }: PageProps) {
         </div>
 
         {event.contact && (event.contact.phone || event.contact.email) ? <aside className="mt-6 rounded-2xl border border-primary/15 bg-surface-container-low p-6"><h2 className="font-editorial text-headline-sm font-bold text-primary">Kontak Penyelenggara</h2><div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 font-body-sm text-body-sm text-text-body">{event.contact.name ? <strong className="text-on-surface">{event.contact.name}</strong> : null}{event.contact.phone ? <a className="font-bold text-primary" href={`tel:${event.contact.phone}`}>{event.contact.phone}</a> : null}{event.contact.email ? <a className="font-bold text-primary" href={`mailto:${event.contact.email}`}>{event.contact.email}</a> : null}</div></aside> : null}
+        <RelatedContentSection
+          archiveHref="/agenda"
+          archiveLabel="Lihat semua agenda"
+          items={relatedEvents.map((related) => ({
+            date: formatEventDate(related.startDate),
+            description: related.description,
+            eyebrow: getEventTypeLabel(related.eventType),
+            href: `/agenda/${related.slug}`,
+            imageURL: getEventImageURL(related.poster),
+            title: related.title,
+          }))}
+          title="Agenda Terkait"
+        />
         <Link className="mt-8 inline-flex items-center gap-2 font-label-sm text-label-sm font-bold text-primary hover:text-emerald-deep" href="/agenda"><ArrowLeft aria-hidden="true" className="size-4" /> Kembali ke semua agenda</Link>
       </div>
     </article>

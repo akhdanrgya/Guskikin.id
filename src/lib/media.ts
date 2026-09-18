@@ -147,3 +147,30 @@ export const getMediaBySlug = async (slug: string) => {
     return null
   }
 }
+
+export const getRelatedMedia = async (record: MediaContent, limit = 3) => {
+  try {
+    const payload = await getPayload({ config })
+    const relatedFilters: Where[] = [{ type: { equals: record.type } }]
+    if (record.series) relatedFilters.push({ series: { equals: record.series } })
+    const baseFilters: Where[] = [{ id: { not_equals: record.id } }]
+    const [matchedResult, latestResult] = await Promise.all([
+      payload.find({
+        collection: 'media-contents', depth: 2, limit, overrideAccess: false,
+        pagination: false, sort: '-publishedAt',
+        where: { and: [...baseFilters, { or: relatedFilters }] },
+      }),
+      payload.find({
+        collection: 'media-contents', depth: 2, limit, overrideAccess: false,
+        pagination: false, sort: '-publishedAt', where: { and: baseFilters },
+      }),
+    ])
+
+    return [...matchedResult.docs, ...latestResult.docs]
+      .filter((item, index, items) => items.findIndex((candidate) => candidate.id === item.id) === index)
+      .slice(0, limit)
+  } catch (error) {
+    console.error(`Unable to load related media for ${record.slug}`, error)
+    return []
+  }
+}

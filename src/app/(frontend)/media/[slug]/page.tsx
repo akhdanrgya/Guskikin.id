@@ -7,11 +7,13 @@ import { notFound } from 'next/navigation'
 
 import { MediaCover } from '@/components/media/MediaCover'
 import { ShareActions } from '@/components/shared/ShareActions'
+import { RelatedContentSection } from '@/components/shared/RelatedContentSection'
 import {
   formatMediaDate,
   getMediaAssetURL,
   getMediaBySlug,
   getMediaPrimaryURL,
+  getRelatedMedia,
   getMediaTypeLabel,
   isMediaAsset,
 } from '@/lib/media'
@@ -43,6 +45,7 @@ export default async function MediaDetailPage({ params }: PageProps) {
   const file = isMediaAsset(record.downloadableFile) ? record.downloadableFile : null
   const date = formatMediaDate(record.publishedAt)
   const hasCover = Boolean(getMediaAssetURL(record.thumbnail, 'feature'))
+  const relatedMedia = await getRelatedMedia(record)
 
   return <article className="bg-cream-bg">
     <header className="border-b border-border bg-white"><div className="mx-auto max-w-5xl px-gutter-mobile py-10 sm:px-gutter-tablet lg:px-gutter-desktop lg:py-14"><nav className="flex flex-wrap items-center gap-2 font-label-sm text-label-sm text-text-body" aria-label="Breadcrumb"><Link className="hover:text-primary" href="/">Beranda</Link><span>/</span><Link className="hover:text-primary" href="/media">Galeri Multimedia</Link><span>/</span><span className="font-bold text-primary">{getMediaTypeLabel(record.type)}</span></nav></div></header>
@@ -60,6 +63,19 @@ export default async function MediaDetailPage({ params }: PageProps) {
       {record.type === 'photo-gallery' ? <section className="mt-8"><div className="mb-5 flex items-end justify-between"><h2 className="font-editorial text-headline-md font-bold text-primary">Isi Album</h2><span className="font-caption text-caption text-text-body">{record.galleryItems?.length || 0} foto</span></div>{record.galleryItems?.length ? <div className="grid gap-4 sm:grid-cols-2">{record.galleryItems.map((item) => { const image = isMediaAsset(item.image) ? item.image : null; return image?.url ? <figure className="overflow-hidden rounded-2xl border border-border bg-white" key={item.id || image.id}><div className="relative aspect-[4/3]"><Image alt={image.alt} className="object-cover" fill sizes="(max-width: 640px) 100vw, 50vw" src={image.sizes?.feature?.url || image.url} /></div>{item.caption ? <figcaption className="p-4 font-body-sm text-body-sm text-text-body">{item.caption}</figcaption> : null}</figure> : null })}</div> : <div className="rounded-2xl border border-dashed border-primary/25 bg-white px-6 py-12 text-center"><ImageIcon className="mx-auto size-9 text-primary/40" /><p className="mt-3 font-body-sm text-body-sm text-text-body">Foto album belum diunggah oleh redaksi.</p></div>}</section> : null}
       {record.transcript ? <section className="mt-8"><h2 className="mb-5 font-editorial text-headline-md font-bold text-primary">Transkrip &amp; Catatan</h2><RichText className="article-prose rounded-2xl border border-border bg-white p-7 sm:p-10" data={record.transcript} /></section> : null}
       {record.credit || record.resolution ? <aside className="mt-6 rounded-2xl border border-primary/15 bg-surface-container-low p-5"><p className="font-label-sm text-label-sm font-bold text-primary">Informasi arsip</p><p className="mt-2 font-body-sm text-body-sm text-text-body">{[record.credit && `Kredit: ${record.credit}`, record.resolution && `Resolusi: ${record.resolution}`].filter(Boolean).join(' • ')}</p></aside> : null}
+      <RelatedContentSection
+        archiveHref="/media"
+        archiveLabel="Lihat semua media"
+        items={relatedMedia.map((related) => ({
+          date: formatMediaDate(related.publishedAt),
+          description: related.description,
+          eyebrow: getMediaTypeLabel(related.type),
+          href: `/media/${related.slug}`,
+          imageURL: getMediaAssetURL(related.thumbnail),
+          title: related.title,
+        }))}
+        title="Media Terkait"
+      />
       <Link className="mt-8 inline-flex items-center gap-2 font-label-sm text-label-sm font-bold text-primary" href="/media"><ArrowLeft className="size-4" /> Kembali ke galeri multimedia</Link>
     </div>
   </article>

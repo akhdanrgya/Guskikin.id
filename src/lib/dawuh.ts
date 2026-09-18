@@ -168,3 +168,35 @@ export const getDawuhBySlug = async (slug: string) => {
     return null
   }
 }
+
+export const getRelatedDawuh = async (record: Dawuh, limit = 3) => {
+  try {
+    const payload = await getPayload({ config })
+    const topicID = isDawuhTopic(record.topic) ? record.topic.id : record.topic
+    const eventID = isDawuhEvent(record.event) ? record.event.id : record.event
+    const relatedFilters: Where[] = []
+    if (topicID) relatedFilters.push({ topic: { equals: topicID } })
+    if (eventID) relatedFilters.push({ event: { equals: eventID } })
+    const baseFilters: Where[] = [{ id: { not_equals: record.id } }]
+    const [matchedResult, latestResult] = await Promise.all([
+      relatedFilters.length
+        ? payload.find({
+            collection: 'dawuh', depth: 2, limit, overrideAccess: false,
+            pagination: false, sort: '-date',
+            where: { and: [...baseFilters, { or: relatedFilters }] },
+          })
+        : Promise.resolve({ docs: [] as Dawuh[] }),
+      payload.find({
+        collection: 'dawuh', depth: 2, limit, overrideAccess: false,
+        pagination: false, sort: '-date', where: { and: baseFilters },
+      }),
+    ])
+
+    return [...matchedResult.docs, ...latestResult.docs]
+      .filter((item, index, items) => items.findIndex((candidate) => candidate.id === item.id) === index)
+      .slice(0, limit)
+  } catch (error) {
+    console.error(`Unable to load related dawuh for ${record.slug}`, error)
+    return []
+  }
+}

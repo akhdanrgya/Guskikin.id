@@ -7,6 +7,7 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { ArticleImage } from '@/components/articles/ArticleImage'
 import { AuthorProfile } from '@/components/authors/AuthorProfile'
 import { ShareActions } from '@/components/shared/ShareActions'
+import { RelatedContentSection } from '@/components/shared/RelatedContentSection'
 import { getArticleBySlug } from '@/lib/articles'
 import {
   formatNewsDate,
@@ -14,6 +15,7 @@ import {
   getNewsBySlug,
   getNewsCategory,
   getNewsMediaURL,
+  getRelatedNews,
 } from '@/lib/news'
 
 export const dynamic = 'force-dynamic'
@@ -52,6 +54,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
   const category = getNewsCategory(record)
   const authors = getNewsAuthors(record)
   const hasImage = Boolean(getNewsMediaURL(record.featuredImage, 'feature'))
+  const relatedNews = await getRelatedNews(record)
 
   return (
     <article className="bg-[#f7f9fc]">
@@ -98,6 +101,19 @@ export default async function NewsDetailPage({ params }: PageProps) {
             {authors.length ? authors.map((author) => <AuthorProfile author={author} key={author.id} />) : <AuthorProfile />}
           </div>
         </section>
+        <RelatedContentSection
+          archiveHref="/berita"
+          archiveLabel="Lihat semua berita"
+          items={relatedNews.map((related) => ({
+            date: formatNewsDate(related.publishedAt || related.createdAt),
+            description: related.excerpt,
+            eyebrow: getNewsCategory(related)?.title || 'Berita',
+            href: `/berita/${related.slug}`,
+            imageURL: getNewsMediaURL(related.featuredImage),
+            title: related.title,
+          }))}
+          title="Berita Terkait"
+        />
         <Link className="mt-8 inline-flex items-center gap-2 font-label-sm text-label-sm font-bold text-primary hover:text-emerald-deep" href="/berita">
           <ArrowLeft aria-hidden="true" className="size-4" /> Kembali ke daftar berita
         </Link>

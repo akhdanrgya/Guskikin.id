@@ -250,3 +250,30 @@ export const getEventBySlug = async (slug: string) => {
     return null
   }
 }
+
+export const getRelatedEvents = async (event: Event, limit = 3) => {
+  try {
+    const payload = await getPayload({ config })
+    const relatedFilters: Where[] = [{ eventType: { equals: event.eventType } }]
+    if (event.city) relatedFilters.push({ city: { equals: event.city } })
+    const baseFilters: Where[] = [{ id: { not_equals: event.id } }]
+    const [matchedResult, latestResult] = await Promise.all([
+      payload.find({
+        collection: 'events', depth: 1, limit, overrideAccess: false,
+        pagination: false, sort: '-startDate',
+        where: { and: [...baseFilters, { or: relatedFilters }] },
+      }),
+      payload.find({
+        collection: 'events', depth: 1, limit, overrideAccess: false,
+        pagination: false, sort: '-startDate', where: { and: baseFilters },
+      }),
+    ])
+
+    return [...matchedResult.docs, ...latestResult.docs]
+      .filter((item, index, items) => items.findIndex((candidate) => candidate.id === item.id) === index)
+      .slice(0, limit)
+  } catch (error) {
+    console.error(`Unable to load related events for ${event.slug}`, error)
+    return []
+  }
+}

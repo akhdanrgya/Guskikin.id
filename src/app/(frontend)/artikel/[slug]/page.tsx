@@ -7,12 +7,14 @@ import { notFound } from 'next/navigation'
 import { ArticleImage } from '@/components/articles/ArticleImage'
 import { AuthorProfile } from '@/components/authors/AuthorProfile'
 import { ShareActions } from '@/components/shared/ShareActions'
+import { RelatedContentSection } from '@/components/shared/RelatedContentSection'
 import {
   formatArticleDate,
   getArticleBySlug,
   getAuthors,
   getCategory,
   getMediaURL,
+  getRelatedArticles,
   getTags,
 } from '@/lib/articles'
 
@@ -51,6 +53,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
   const authors = getAuthors(post)
   const tags = getTags(post)
   const hasImage = Boolean(getMediaURL(post.featuredImage, 'feature'))
+  const relatedArticles = await getRelatedArticles(post)
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -132,6 +135,20 @@ export default async function ArticleDetailPage({ params }: PageProps) {
         <div className="mt-8">
           <ShareActions excerpt={post.excerpt} path={`/artikel/${post.slug}`} title={post.title} />
         </div>
+
+        <RelatedContentSection
+          archiveHref="/artikel"
+          archiveLabel="Lihat semua artikel"
+          items={relatedArticles.map((related) => ({
+            date: formatArticleDate(related.publishedAt),
+            description: related.excerpt,
+            eyebrow: getCategory(related)?.title || 'Artikel',
+            href: `/artikel/${related.slug}`,
+            imageURL: getMediaURL(related.featuredImage),
+            title: related.title,
+          }))}
+          title="Artikel Terkait"
+        />
 
         <Link className="mt-8 inline-flex items-center gap-2 font-label-sm text-label-sm font-bold text-primary hover:text-emerald-deep" href="/artikel">
           <ArrowLeft aria-hidden="true" className="size-4" /> Kembali ke arsip artikel

@@ -150,6 +150,34 @@ export const getNewsBySlug = async (slug: string) => {
   }
 }
 
+export const getRelatedNews = async (record: News, limit = 3) => {
+  try {
+    const payload = await getPayload({ config })
+    const categoryID = isNewsCategory(record.category) ? record.category.id : record.category
+    const baseFilters: Where[] = [publishedWhere, { id: { not_equals: record.id } }]
+    const [matchedResult, latestResult] = await Promise.all([
+      categoryID
+        ? payload.find({
+            collection: 'news', depth: 2, limit, overrideAccess: false,
+            pagination: false, sort: '-publishedAt',
+            where: { and: [...baseFilters, { category: { equals: categoryID } }] },
+          })
+        : Promise.resolve({ docs: [] as News[] }),
+      payload.find({
+        collection: 'news', depth: 2, limit, overrideAccess: false,
+        pagination: false, sort: '-publishedAt', where: { and: baseFilters },
+      }),
+    ])
+
+    return [...matchedResult.docs, ...latestResult.docs]
+      .filter((item, index, items) => items.findIndex((candidate) => candidate.id === item.id) === index)
+      .slice(0, limit)
+  } catch (error) {
+    console.error(`Unable to load related news for ${record.slug}`, error)
+    return []
+  }
+}
+
 export const getLatestNews = async () => {
   try {
     const payload = await getPayload({ config })

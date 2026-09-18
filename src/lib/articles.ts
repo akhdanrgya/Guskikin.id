@@ -194,6 +194,40 @@ export const getArticleBySlug = async (slug: string) => {
   }
 }
 
+export const getRelatedArticles = async (post: Post, limit = 3) => {
+  try {
+    const payload = await getPayload({ config })
+    const categoryID = isCategory(post.category) ? post.category.id : post.category
+    const tagIDs = post.tags?.map((tag) => isTag(tag) ? tag.id : tag).filter(Boolean) ?? []
+    const relatedFilters: Where[] = []
+
+    if (categoryID) relatedFilters.push({ category: { equals: categoryID } })
+    if (tagIDs.length) relatedFilters.push({ tags: { in: tagIDs } })
+
+    const baseFilters: Where[] = [publishedWhere, { id: { not_equals: post.id } }]
+    const [matchedResult, latestResult] = await Promise.all([
+      relatedFilters.length
+        ? payload.find({
+            collection: 'posts', depth: 2, limit, overrideAccess: false,
+            pagination: false, sort: '-publishedAt',
+            where: { and: [...baseFilters, { or: relatedFilters }] },
+          })
+        : Promise.resolve({ docs: [] as Post[] }),
+      payload.find({
+        collection: 'posts', depth: 2, limit, overrideAccess: false,
+        pagination: false, sort: '-publishedAt', where: { and: baseFilters },
+      }),
+    ])
+
+    return [...matchedResult.docs, ...latestResult.docs]
+      .filter((record, index, records) => records.findIndex((item) => item.id === record.id) === index)
+      .slice(0, limit)
+  } catch (error) {
+    console.error(`Unable to load related articles for ${post.slug}`, error)
+    return []
+  }
+}
+
 export const getLatestArticle = async () => {
   try {
     const payload = await getPayload({ config })

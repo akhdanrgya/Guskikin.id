@@ -6,10 +6,12 @@ import { notFound } from 'next/navigation'
 
 import { QuoteActions } from '@/components/dawuh/QuoteActions'
 import { ShareActions } from '@/components/shared/ShareActions'
+import { RelatedContentSection } from '@/components/shared/RelatedContentSection'
 import {
   formatDawuhDate,
   getDawuhBySlug,
   getDawuhImageURL,
+  getRelatedDawuh,
   isDawuhEvent,
   isDawuhMedia,
   isDawuhTopic,
@@ -40,6 +42,7 @@ export default async function DawuhDetailPage({ params }: PageProps) {
   const media = isDawuhMedia(record.portrait) ? record.portrait : null
   const imageURL = getDawuhImageURL(record.portrait)
   const date = formatDawuhDate(record.date)
+  const relatedDawuh = await getRelatedDawuh(record)
 
   return (
     <article className="bg-cream-bg">
@@ -88,6 +91,20 @@ export default async function DawuhDetailPage({ params }: PageProps) {
           <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
           <div><h2 className="font-label-md text-label-md font-bold text-primary">Catatan editorial</h2><p className="mt-1 font-body-sm text-body-sm leading-6 text-text-body">Konteks dan sumber kutipan mengikuti data yang dikelola redaksi di Payload. Periksa informasi sumber sebelum menggunakan kutipan untuk publikasi lain.</p></div>
         </aside>
+
+        <RelatedContentSection
+          archiveHref="/dawuh"
+          archiveLabel="Lihat semua dawuh"
+          items={relatedDawuh.map((related) => ({
+            date: formatDawuhDate(related.date),
+            description: related.quote,
+            eyebrow: isDawuhTopic(related.topic) ? related.topic.title : 'Mutiara Hikmah',
+            href: `/dawuh/${related.slug}`,
+            imageURL: getDawuhImageURL(related.portrait),
+            title: related.context || 'Catatan Dawuh & Mutiara Hikmah',
+          }))}
+          title="Dawuh Terkait"
+        />
 
         <Link className="mt-8 inline-flex items-center gap-2 font-label-sm text-label-sm font-bold text-primary hover:text-emerald-deep" href="/dawuh"><ArrowLeft aria-hidden="true" className="size-4" /> Kembali ke koleksi dawuh</Link>
       </div>
