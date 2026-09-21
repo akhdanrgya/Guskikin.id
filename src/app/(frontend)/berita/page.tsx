@@ -44,6 +44,7 @@ function NewsCard({ record }: { record: News }) {
         aria-label={`Baca berita: ${record.title}`}
         className="relative block aspect-[16/9] overflow-hidden bg-surface-container-low"
         href={`/berita/${record.slug}`}
+        prefetch={false}
       >
         <ArticleImage
           className="transition-transform duration-500 group-hover:scale-[1.025]"
@@ -67,7 +68,7 @@ function NewsCard({ record }: { record: News }) {
           </span>
         </div>
         <h2 className="mt-4 font-editorial text-headline-md font-bold leading-tight text-text-headline">
-          <Link className="transition-colors hover:text-primary" href={`/berita/${record.slug}`}>
+          <Link className="transition-colors hover:text-primary" href={`/berita/${record.slug}`} prefetch={false}>
             {record.title}
           </Link>
         </h2>
@@ -80,6 +81,7 @@ function NewsCard({ record }: { record: News }) {
         <Link
           className="mt-auto inline-flex items-center gap-1.5 border-t border-border pt-5 font-label-sm text-label-sm font-bold text-primary"
           href={`/berita/${record.slug}`}
+          prefetch={false}
         >
           Baca berita
           <ArrowRight aria-hidden="true" className="size-3.5 transition-transform group-hover:translate-x-0.5" />

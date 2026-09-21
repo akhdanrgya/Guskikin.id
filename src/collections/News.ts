@@ -1,4 +1,13 @@
 import type { CollectionConfig } from 'payload'
+import { revalidatePath } from 'next/cache'
+
+const revalidateNewsPages = (slug?: string | null) => {
+  revalidatePath('/berita')
+
+  if (slug) {
+    revalidatePath(`/berita/${slug}`)
+  }
+}
 
 export const News: CollectionConfig = {
   slug: 'news',
@@ -14,6 +23,21 @@ export const News: CollectionConfig = {
   },
   access: {
     read: () => true,
+  },
+  hooks: {
+    afterChange: [
+      ({ doc, previousDoc }) => {
+        // A draft may be published after its public URL was already cached as
+        // not found, so invalidate both the archive and detail routes.
+        revalidateNewsPages(doc.slug)
+        revalidateNewsPages(previousDoc?.slug)
+      },
+    ],
+    afterDelete: [
+      ({ doc }) => {
+        revalidateNewsPages(doc.slug)
+      },
+    ],
   },
   fields: [
     {
