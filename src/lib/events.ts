@@ -1,6 +1,12 @@
 import config from '@payload-config'
-import { getPayload, type Where } from 'payload'
+import { getPayload, type Payload, type Where } from 'payload'
 
+import {
+  getEventStatus,
+  sortEventsBySchedule,
+  startOfJakartaDay,
+  type EventStatus,
+} from '@/lib/event-status'
 import type { Event, Media } from '@/payload-types'
 
 export const EVENT_PAGE_SIZE = 6
@@ -16,8 +22,8 @@ export type EventArchive = {
   page: number
   records: Event[]
   regions: EventRegion[]
-  statusCounts: Record<NonNullable<Event['status']>, number>
   typeCounts: Record<Exclude<EventType, 'all'>, number>
+  totalAvailable: number
   totalDocs: number
   totalPages: number
 }
@@ -44,6 +50,26 @@ export const formatEventDay = (date: string) =>
     timeZone: 'Asia/Jakarta',
   }).format(new Date(date))
 
+/** "26 Desember 2026", or "25–27 Desember 2026" for an event that lasts a full day or longer. */
+export const formatEventDateRange = ({ endDate, startDate }: Pick<Event, 'endDate' | 'startDate'>) => {
+  const start = new Date(startDate)
+  const end = endDate ? new Date(endDate) : null
+  if (!end || end.getTime() - start.getTime() < 24 * 60 * 60 * 1000) return formatEventDate(startDate)
+  return new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Asia/Jakarta',
+  }).formatRange(start, end)
+}
+
+/** Full date line: weekday and date, a date range, or the first session of a recurring schedule. */
+export const formatEventDateLine = (event: Event) => {
+  if (getEventStatus(event) === 'routine') return `Sejak ${formatEventDate(event.startDate)}`
+  const dates = formatEventDateRange(event)
+  return dates === formatEventDate(event.startDate) ? `${formatEventDay(event.startDate)}, ${dates}` : dates
+}
+
 export const formatEventTime = (startDate: string, endDate?: string | null) => {
   const formatter = new Intl.DateTimeFormat('id-ID', {
     hour: '2-digit',
@@ -56,12 +82,13 @@ export const formatEventTime = (startDate: string, endDate?: string | null) => {
   return `${start}–${end} WIB`
 }
 
-export const getEventStatusLabel = (status?: Event['status']) => ({
+export const getEventStatusLabel = (status: EventStatus) => ({
   completed: 'Selesai',
   live: 'Sedang Live',
+  routine: 'Rutin',
   today: 'Hari Ini',
   upcoming: 'Mendatang',
-}[status || 'upcoming'])
+}[status])
 
 export const getEventTypeLabel = (type?: Event['eventType']) => ({
   halaqah: 'Halaqah & Akademik',
@@ -92,6 +119,37 @@ export const getCalendarURL = (event: Event) => {
   return `https://calendar.google.com/calendar/render?${params.toString()}`
 }
 
+/** Events that are live, today, upcoming, or recurring, nearest first. */
+export const getActiveEvents = async (payload: Payload, limit: number): Promise<Event[]> => {
+  const now = Date.now()
+  const today = new Date(startOfJakartaDay(now)).toISOString()
+  // The query only narrows the candidates; getEventStatus makes the final decision.
+  const { docs } = await payload.find({
+    collection: 'events',
+    depth: 1,
+    limit: 0,
+    overrideAccess: false,
+    pagination: false,
+    where: {
+      and: [
+        { status: { not_equals: 'completed' } },
+        {
+          or: [
+            { startDate: { greater_than_equal: today } },
+            { endDate: { greater_than_equal: today } },
+            { scheduleLabel: { exists: true } },
+          ],
+        },
+      ],
+    },
+  })
+
+  return sortEventsBySchedule(
+    docs.filter((event) => getEventStatus(event, now) !== 'completed'),
+    now,
+  ).slice(0, limit)
+}
+
 export const getEventArchive = async ({
   city,
   eventType = 'all',
@@ -105,45 +163,29 @@ export const getEventArchive = async ({
 }): Promise<EventArchive> => {
   try {
     const payload = await getPayload({ config })
-    const statusValues = ['upcoming', 'today', 'live', 'completed'] as const
-    const typeValues = ['halaqah', 'pengajian-rutin', 'tabligh-akbar', 'silaturahmi', 'lainnya'] as const
-    const [allEvents, ...counts] = await Promise.all([
-      payload.find({
-        collection: 'events',
-        depth: 0,
-        limit: 500,
-        overrideAccess: false,
-        pagination: false,
-        sort: 'startDate',
-      }),
-      ...statusValues.map((value) => payload.count({
-        collection: 'events',
-        overrideAccess: false,
-        where: { status: { equals: value } },
-      })),
-      ...typeValues.map((value) => payload.count({
-        collection: 'events',
-        overrideAccess: false,
-        where: { eventType: { equals: value } },
-      })),
-    ])
+    const now = Date.now()
+    const { docs: allEvents } = await payload.find({
+      collection: 'events',
+      depth: 0,
+      limit: 0,
+      overrideAccess: false,
+      pagination: false,
+    })
 
-    const statusCounts = Object.fromEntries(
-      statusValues.map((value, index) => [value, counts[index].totalDocs]),
-    ) as EventArchive['statusCounts']
-    const typeCounts = Object.fromEntries(
-      typeValues.map((value, index) => [value, counts[statusValues.length + index].totalDocs]),
-    ) as EventArchive['typeCounts']
+    const typeCounts: EventArchive['typeCounts'] = {
+      halaqah: 0, lainnya: 0, 'pengajian-rutin': 0, silaturahmi: 0, 'tabligh-akbar': 0,
+    }
+    for (const event of allEvents) typeCounts[event.eventType || 'lainnya'] += 1
 
     const regionCounts = new Map<string, number>()
-    for (const event of allEvents.docs) {
+    for (const event of allEvents) {
       if (!event.city) continue
       regionCounts.set(event.city, (regionCounts.get(event.city) || 0) + 1)
     }
     const regions = Array.from(regionCounts, ([regionCity, count]) => ({
       city: regionCity,
       count,
-      percentage: allEvents.totalDocs ? Math.round((count / allEvents.totalDocs) * 100) : 0,
+      percentage: allEvents.length ? Math.round((count / allEvents.length) * 100) : 0,
     })).sort((a, b) => b.count - a.count)
 
     const filters: Where[] = []
@@ -160,75 +202,66 @@ export const getEventArchive = async ({
     if (city && regions.some((region) => region.city === city)) filters.push({ city: { equals: city } })
     if (eventType !== 'all') filters.push({ eventType: { equals: eventType } })
 
-    const normalizedPage = Math.max(1, page)
-    const hasActiveFilter = Boolean(query?.trim() || city || eventType !== 'all')
-    let featured: Event | null = null
-    if (normalizedPage === 1 && !hasActiveFilter) {
-      let featuredResult = await payload.find({
-        collection: 'events',
-        depth: 1,
-        limit: 1,
-        overrideAccess: false,
-        pagination: false,
-        sort: 'startDate',
-        where: {
-          and: [
-            { status: { in: ['live', 'today', 'upcoming'] } },
-            { isFeatured: { equals: true } },
-          ],
-        },
-      })
-      if (!featuredResult.docs.length) {
-        featuredResult = await payload.find({
-          collection: 'events', depth: 1, limit: 1, overrideAccess: false,
-          pagination: false, sort: 'startDate',
-          where: { status: { in: ['live', 'today', 'upcoming'] } },
-        })
-      }
-      featured = featuredResult.docs[0] ?? null
-      if (featured) filters.push({ id: { not_equals: featured.id } })
-    }
+    const matchedEvents = filters.length
+      ? (await payload.find({
+          collection: 'events',
+          depth: 0,
+          limit: 0,
+          overrideAccess: false,
+          pagination: false,
+          where: { and: filters },
+        })).docs
+      : allEvents
+    const sortedEvents = sortEventsBySchedule(matchedEvents, now)
+    const isActive = (event: Event) => getEventStatus(event, now) !== 'completed'
 
-    const [recordsResult, completedResult] = await Promise.all([
-      payload.find({
-        collection: 'events',
-        depth: 1,
-        limit: EVENT_PAGE_SIZE,
-        overrideAccess: false,
-        page: normalizedPage,
-        sort: '-startDate',
-        where: filters.length ? { and: filters } : undefined,
-      }),
-      payload.find({
-        collection: 'events',
-        depth: 1,
-        limit: 3,
-        overrideAccess: false,
-        pagination: false,
-        sort: '-startDate',
-        where: { status: { equals: 'completed' } },
-      }),
-    ])
+    // The highlight is left out of the list on every page, so that paging never repeats an event.
+    const activeEvents = filters.length ? [] : sortedEvents.filter(isActive)
+    const highlight = activeEvents.find((event) => event.isFeatured) ?? activeEvents[0]
+    const listedEvents = sortedEvents.filter((event) => event.id !== highlight?.id)
+    const totalPages = Math.max(1, Math.ceil(listedEvents.length / EVENT_PAGE_SIZE))
+    const currentPage = Math.min(Math.max(1, page), totalPages)
+    const pageStart = (currentPage - 1) * EVENT_PAGE_SIZE
+    const pageEvents = listedEvents.slice(pageStart, pageStart + EVENT_PAGE_SIZE)
+    const completedEvents = sortEventsBySchedule(
+      allEvents.filter((event) => !isActive(event)),
+      now,
+    ).slice(0, 3)
+    const featured = currentPage === 1 ? highlight : undefined
+
+    // Posters are only populated for the events that are actually shown.
+    const visibleIDs = [featured, ...pageEvents, ...completedEvents].flatMap((event) => event ? [event.id] : [])
+    const visibleEvents = visibleIDs.length
+      ? (await payload.find({
+          collection: 'events',
+          depth: 1,
+          limit: 0,
+          overrideAccess: false,
+          pagination: false,
+          where: { id: { in: visibleIDs } },
+        })).docs
+      : []
+    const eventsByID = new Map(visibleEvents.map((event) => [event.id, event]))
+    const populate = (events: Event[]) => events.flatMap((event) => eventsByID.get(event.id) ?? [])
 
     return {
-      completedEvents: completedResult.docs,
+      completedEvents: populate(completedEvents),
       error: false,
-      featured,
-      page: recordsResult.page ?? normalizedPage,
-      records: recordsResult.docs,
+      featured: featured ? eventsByID.get(featured.id) ?? null : null,
+      page: currentPage,
+      records: populate(pageEvents),
       regions,
-      statusCounts,
+      totalAvailable: sortedEvents.length,
+      totalDocs: listedEvents.length,
+      totalPages,
       typeCounts,
-      totalDocs: recordsResult.totalDocs,
-      totalPages: recordsResult.totalPages,
     }
   } catch (error) {
     console.error('Unable to load event archive', error)
     return {
       completedEvents: [], error: true, featured: null, page: 1, records: [], regions: [],
-      statusCounts: { completed: 0, live: 0, today: 0, upcoming: 0 },
       typeCounts: { halaqah: 0, lainnya: 0, 'pengajian-rutin': 0, silaturahmi: 0, 'tabligh-akbar': 0 },
-      totalDocs: 0, totalPages: 0,
+      totalAvailable: 0, totalDocs: 0, totalPages: 0,
     }
   }
 }

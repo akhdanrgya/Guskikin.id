@@ -2,9 +2,17 @@ import type { CollectionConfig } from 'payload'
 
 import { contentAccess } from '@/access/roles'
 
+const dateTimePicker = {
+  displayFormat: 'd MMM yyyy, HH:mm',
+  pickerAppearance: 'dayAndTime',
+  timeFormat: 'HH:mm',
+  timeIntervals: 15,
+} as const
+
 export const Events: CollectionConfig = {
   slug: 'events',
   admin: {
+    defaultColumns: ['title', 'startDate', 'endDate', 'status'],
     useAsTitle: 'title',
   },
   access: contentAccess,
@@ -46,16 +54,33 @@ export const Events: CollectionConfig = {
       name: 'startDate',
       type: 'date',
       required: true,
+      admin: {
+        date: dateTimePicker,
+        description: 'Tanggal dan jam mulai. Untuk jadwal berulang, isi pertemuan pertamanya.',
+      },
     },
     {
       name: 'endDate',
       type: 'date',
+      admin: {
+        date: dateTimePicker,
+        description:
+          'Agenda otomatis “Selesai” setelah waktu ini. Jika kosong, agenda selesai pada akhir hari pelaksanaan.',
+      },
+      validate: (value, { siblingData }) => {
+        const { startDate } = siblingData as { startDate?: Date | string | null }
+        if (value && startDate && new Date(value) < new Date(startDate)) {
+          return 'Waktu selesai tidak boleh sebelum waktu mulai.'
+        }
+        return true
+      },
     },
     {
       name: 'scheduleLabel',
       type: 'text',
       admin: {
-        description: 'Gunakan untuk jadwal berulang, misalnya “Setiap Ahad Pagi”.',
+        description:
+          'Khusus jadwal berulang, misalnya “Setiap Ahad Pagi”. Agenda berlabel ini tetap tampil sampai waktu selesai yang diisi atau status diubah ke “Selesai”.',
       },
     },
     {
@@ -85,13 +110,18 @@ export const Events: CollectionConfig = {
       name: 'status',
       type: 'select',
       options: [
-        { label: 'Mendatang', value: 'upcoming' },
+        { label: 'Otomatis (ikut tanggal)', value: 'upcoming' },
         { label: 'Hari Ini', value: 'today' },
         { label: 'Live', value: 'live' },
         { label: 'Selesai', value: 'completed' },
       ],
       defaultValue: 'upcoming',
+      // "today" is derived from the dates; the value only stays in the database enum.
+      filterOptions: ({ options }) =>
+        options.filter((option) => (typeof option === 'string' ? option : option.value) !== 'today'),
       admin: {
+        description:
+          'Biarkan “Otomatis”. Pilih “Live” saat siaran berlangsung, atau “Selesai” untuk menutup agenda lebih awal.',
         position: 'sidebar',
       },
     },

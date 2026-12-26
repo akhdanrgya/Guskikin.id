@@ -25,6 +25,7 @@ import {
   isDawuhMedia,
   isDawuhTopic,
 } from '@/lib/dawuh'
+import { getEventStatus } from '@/lib/event-status'
 import type { Dawuh } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
@@ -249,7 +250,7 @@ export default async function DawuhPage({ searchParams }: { searchParams: Search
             {archive.upcomingEvents.length ? (
               <section className="rounded-2xl border border-border bg-white p-5">
                 <div className="flex items-center gap-2"><CalendarDays aria-hidden="true" className="size-4 text-secondary" /><h2 className="font-editorial text-headline-sm font-bold text-primary">Agenda Pengajian</h2></div>
-                <div className="mt-4 space-y-3">{archive.upcomingEvents.map((event) => <article className="rounded-xl bg-surface-muted p-4" key={event.id}><p className="font-label-sm text-label-sm font-bold text-secondary">{formatDawuhDate(event.startDate)}</p><h3 className="mt-1 font-editorial text-[1rem] font-bold text-on-surface">{event.title}</h3><p className="mt-1 font-caption text-caption text-text-body">{event.venue || event.city || 'Lokasi menyusul'}</p></article>)}</div>
+                <div className="mt-4 space-y-3">{archive.upcomingEvents.map((event) => <article className="rounded-xl bg-surface-muted p-4" key={event.id}><p className="font-label-sm text-label-sm font-bold text-secondary">{getEventStatus(event) === 'routine' ? event.scheduleLabel : formatDawuhDate(event.startDate)}</p><h3 className="mt-1 font-editorial text-[1rem] font-bold text-on-surface">{event.title}</h3><p className="mt-1 font-caption text-caption text-text-body">{event.venue || event.city || 'Lokasi menyusul'}</p></article>)}</div>
               </section>
             ) : null}
 

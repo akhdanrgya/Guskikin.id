@@ -1,6 +1,7 @@
 import config from '@payload-config'
 import { getPayload, type Where } from 'payload'
 
+import { getActiveEvents } from '@/lib/events'
 import type { Category, Dawuh, Event, Media } from '@/payload-types'
 
 export const DAWUH_PAGE_SIZE = 6
@@ -103,7 +104,7 @@ export const getDawuhArchive = async ({
       if (featured) filters.push({ id: { not_equals: featured.id } })
     }
 
-    const [recordsResult, eventsResult] = await Promise.all([
+    const [recordsResult, upcomingEvents] = await Promise.all([
       payload.find({
         collection: 'dawuh',
         depth: 2,
@@ -113,17 +114,7 @@ export const getDawuhArchive = async ({
         sort: '-date',
         where: filters.length ? { and: filters } : undefined,
       }),
-      payload.find({
-        collection: 'events',
-        depth: 1,
-        limit: 2,
-        overrideAccess: false,
-        pagination: false,
-        sort: 'startDate',
-        where: {
-          status: { in: ['upcoming', 'today', 'live'] },
-        },
-      }),
+      getActiveEvents(payload, 2),
     ])
 
     return {
@@ -134,7 +125,7 @@ export const getDawuhArchive = async ({
       topics,
       totalDocs: recordsResult.totalDocs,
       totalPages: recordsResult.totalPages,
-      upcomingEvents: eventsResult.docs,
+      upcomingEvents,
     }
   } catch (error) {
     console.error('Unable to load dawuh archive', error)

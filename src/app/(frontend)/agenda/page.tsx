@@ -15,10 +15,12 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 
+import { getEventStatus } from '@/lib/event-status'
 import {
   EVENT_PAGE_SIZE,
   formatEventDate,
-  formatEventDay,
+  formatEventDateLine,
+  formatEventDateRange,
   formatEventTime,
   getCalendarURL,
   getEventArchive,
@@ -64,27 +66,28 @@ const ExternalAction = ({ children, href, primary = false }: { children: React.R
 )
 
 const FeaturedEvent = ({ event }: { event: Event }) => {
+  const status = getEventStatus(event)
   const mapURL = getMapURL(event)
   return (
     <article className="relative overflow-hidden rounded-2xl border border-border bg-white shadow-[0_18px_50px_rgba(15,81,50,0.07)] before:absolute before:inset-y-0 before:left-0 before:w-1.5 before:bg-primary">
       <div className="grid gap-8 p-7 sm:p-10 lg:grid-cols-[minmax(0,1fr)_13rem] lg:items-center lg:p-12">
         <div>
           <div className="flex flex-wrap gap-2">
-            <span className="rounded-full bg-secondary px-3 py-1 font-label-sm text-label-sm font-bold uppercase tracking-wide text-white">Agenda terdekat</span>
-            <span className="rounded-full bg-primary px-3 py-1 font-label-sm text-label-sm font-bold text-white">{getEventStatusLabel(event.status)}</span>
+            <span className="rounded-full bg-secondary px-3 py-1 font-label-sm text-label-sm font-bold uppercase tracking-wide text-white">{event.isFeatured ? 'Agenda pilihan' : status === 'routine' ? 'Agenda rutin' : 'Agenda terdekat'}</span>
+            <span className="rounded-full bg-primary px-3 py-1 font-label-sm text-label-sm font-bold text-white">{getEventStatusLabel(status)}</span>
             {event.city ? <span className="rounded-full bg-surface-container-low px-3 py-1 font-label-sm text-label-sm font-bold text-primary">{event.city}</span> : null}
           </div>
           <h2 className="mt-5 max-w-4xl font-editorial text-[clamp(2rem,3.5vw,3rem)] font-bold leading-[1.14] tracking-tight text-primary">{event.title}</h2>
           {event.description ? <p className="mt-4 max-w-4xl font-body-md text-body-md leading-7 text-text-body">{event.description}</p> : null}
 
           <dl className="mt-7 grid gap-5 rounded-2xl border border-border bg-surface-muted p-5 sm:grid-cols-3">
-            <div><dt className="flex items-center gap-2 font-label-sm text-label-sm font-bold text-secondary"><CalendarDays aria-hidden="true" className="size-4" /> Tanggal &amp; waktu</dt><dd className="mt-2 font-body-sm text-body-sm font-semibold text-on-surface">{formatEventDay(event.startDate)}, {formatEventDate(event.startDate)}<br /><span className="text-primary">{event.scheduleLabel || formatEventTime(event.startDate, event.endDate)}</span></dd></div>
+            <div><dt className="flex items-center gap-2 font-label-sm text-label-sm font-bold text-secondary"><CalendarDays aria-hidden="true" className="size-4" /> Tanggal &amp; waktu</dt><dd className="mt-2 font-body-sm text-body-sm font-semibold text-on-surface">{formatEventDateLine(event)}<br /><span className="text-primary">{event.scheduleLabel || formatEventTime(event.startDate, event.endDate)}</span></dd></div>
             <div><dt className="flex items-center gap-2 font-label-sm text-label-sm font-bold text-secondary"><MapPin aria-hidden="true" className="size-4" /> Lokasi</dt><dd className="mt-2 font-body-sm text-body-sm font-semibold text-on-surface">{event.venue || 'Lokasi menyusul'}<br /><span className="font-normal text-text-body">{[event.address, event.city].filter(Boolean).join(', ')}</span></dd></div>
             <div><dt className="flex items-center gap-2 font-label-sm text-label-sm font-bold text-secondary"><UsersRound aria-hidden="true" className="size-4" /> Penyelenggara</dt><dd className="mt-2 font-body-sm text-body-sm font-semibold text-on-surface">{event.organizer || 'Redaksi guskikin.id'}<br /><span className="font-normal text-text-body">{event.audience || 'Informasi peserta menyusul'}</span></dd></div>
           </dl>
         </div>
         <div className="flex flex-col gap-2">
-          <ExternalAction href={getCalendarURL(event)} primary><CalendarDays aria-hidden="true" className="size-4" /> Simpan ke kalender</ExternalAction>
+          {status !== 'routine' ? <ExternalAction href={getCalendarURL(event)} primary><CalendarDays aria-hidden="true" className="size-4" /> Simpan ke kalender</ExternalAction> : null}
           {mapURL ? <ExternalAction href={mapURL}><Map aria-hidden="true" className="size-4 text-secondary" /> Buka peta</ExternalAction> : null}
           {event.registrationUrl ? <ExternalAction href={event.registrationUrl}><UsersRound aria-hidden="true" className="size-4" /> Daftar acara</ExternalAction> : null}
           {event.livestreamUrl ? <ExternalAction href={event.livestreamUrl} primary><Radio aria-hidden="true" className="size-4" /> Tonton live</ExternalAction> : null}
@@ -95,12 +98,13 @@ const FeaturedEvent = ({ event }: { event: Event }) => {
 }
 
 const EventCard = ({ event }: { event: Event }) => {
+  const status = getEventStatus(event)
   const mapURL = getMapURL(event)
   return (
-    <article className={`relative overflow-hidden rounded-2xl border border-border bg-white p-6 shadow-[0_7px_24px_rgba(15,81,50,0.04)] before:absolute before:inset-y-0 before:left-0 before:w-1 ${event.status === 'completed' ? 'before:bg-text-body/40' : event.status === 'live' ? 'before:bg-secondary' : 'before:bg-primary'}`}>
+    <article className={`relative overflow-hidden rounded-2xl border border-border bg-white p-6 shadow-[0_7px_24px_rgba(15,81,50,0.04)] before:absolute before:inset-y-0 before:left-0 before:w-1 ${status === 'completed' ? 'before:bg-text-body/40' : status === 'live' ? 'before:bg-secondary' : 'before:bg-primary'}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2"><span className="rounded-full bg-[#fff0df] px-3 py-1 font-label-sm text-label-sm font-bold text-[#9a5000]">{getEventTypeLabel(event.eventType)}</span><span className="rounded-full bg-surface-container-low px-3 py-1 font-label-sm text-label-sm font-bold text-primary">{getEventStatusLabel(event.status)}</span></div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1 font-label-sm text-label-sm font-bold text-secondary"><Clock3 aria-hidden="true" className="size-3.5" /> {event.scheduleLabel || `${formatEventDate(event.startDate)} • ${formatEventTime(event.startDate, event.endDate)}`}</span>
+        <div className="flex flex-wrap gap-2"><span className="rounded-full bg-[#fff0df] px-3 py-1 font-label-sm text-label-sm font-bold text-[#9a5000]">{getEventTypeLabel(event.eventType)}</span><span className="rounded-full bg-surface-container-low px-3 py-1 font-label-sm text-label-sm font-bold text-primary">{getEventStatusLabel(status)}</span></div>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1 font-label-sm text-label-sm font-bold text-secondary"><Clock3 aria-hidden="true" className="size-3.5" /> {event.scheduleLabel || `${formatEventDateRange(event)} • ${formatEventTime(event.startDate, event.endDate)}`}</span>
       </div>
       <h2 className="mt-4 font-editorial text-headline-md font-bold leading-tight text-primary"><Link className="hover:text-emerald-deep" href={`/agenda/${event.slug}`}>{event.title}</Link></h2>
       {event.description ? <p className="mt-3 line-clamp-2 font-body-sm text-body-sm leading-6 text-text-body">{event.description}</p> : null}
@@ -120,11 +124,11 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
   const requestedPage = Number.parseInt(firstValue(params.page) || '1', 10)
   const page = Number.isFinite(requestedPage) ? Math.max(1, requestedPage) : 1
   const archive = await getEventArchive({ city, eventType, page, query })
-  const totalAvailable = archive.totalDocs + (archive.featured ? 1 : 0)
   const start = archive.totalDocs ? (archive.page - 1) * EVENT_PAGE_SIZE + 1 : 0
   const end = archive.records.length ? start + archive.records.length - 1 : 0
-  const liveEvent = [archive.featured, ...archive.records].find((event) => event?.livestreamUrl)
-  const contactEvent = [archive.featured, ...archive.records].find((event) => event?.contact?.phone || event?.contact?.email)
+  const activeEvents = [archive.featured, ...archive.records].filter((event) => event && getEventStatus(event) !== 'completed')
+  const liveEvent = activeEvents.find((event) => event?.livestreamUrl)
+  const contactEvent = activeEvents.find((event) => event?.contact?.phone || event?.contact?.email)
 
   return (
     <div className="bg-cream-bg">
@@ -139,16 +143,16 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
           <select aria-label="Pilih wilayah" className="min-h-12 rounded-xl border border-border bg-surface-container-low px-4 font-label-sm text-label-sm font-bold text-on-surface outline-none" defaultValue={city} name="wilayah"><option value="">Semua wilayah</option>{archive.regions.map((region) => <option key={region.city} value={region.city}>{region.city}</option>)}</select>
           {eventType !== 'all' ? <input name="jenis" type="hidden" value={eventType} /> : null}
           <button className="min-h-12 rounded-xl bg-primary px-5 font-label-sm text-label-sm font-bold text-white hover:bg-emerald-deep" type="submit">Cari agenda</button>
-          <span className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-surface-container-low px-4 font-label-sm text-label-sm font-bold text-primary"><CalendarDays aria-hidden="true" className="size-4" /> {totalAvailable} agenda</span>
-        </div><nav aria-label="Filter jenis agenda" className="mt-4 flex flex-wrap gap-2"><Link className={`rounded-full px-4 py-2 font-label-sm text-label-sm font-bold ${eventType === 'all' ? 'bg-primary text-white' : 'bg-surface-container-low text-text-body hover:text-primary'}`} href={buildAgendaURL({ city, query })}>Semua Agenda ({totalAvailable})</Link>{eventTypes.map((type) => <Link className={`rounded-full px-4 py-2 font-label-sm text-label-sm font-semibold ${eventType === type ? 'bg-primary text-white' : 'bg-surface-container-low text-text-body hover:text-primary'}`} href={buildAgendaURL({ city, eventType: type, query })} key={type}>{getEventTypeLabel(type)} ({archive.typeCounts[type]})</Link>)}</nav></form>
+          <span className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-surface-container-low px-4 font-label-sm text-label-sm font-bold text-primary"><CalendarDays aria-hidden="true" className="size-4" /> {archive.totalAvailable} agenda</span>
+        </div><nav aria-label="Filter jenis agenda" className="mt-4 flex flex-wrap gap-2"><Link className={`rounded-full px-4 py-2 font-label-sm text-label-sm font-bold ${eventType === 'all' ? 'bg-primary text-white' : 'bg-surface-container-low text-text-body hover:text-primary'}`} href={buildAgendaURL({ city, query })}>Semua Agenda ({archive.totalAvailable})</Link>{eventTypes.map((type) => <Link className={`rounded-full px-4 py-2 font-label-sm text-label-sm font-semibold ${eventType === type ? 'bg-primary text-white' : 'bg-surface-container-low text-text-body hover:text-primary'}`} href={buildAgendaURL({ city, eventType: type, query })} key={type}>{getEventTypeLabel(type)} ({archive.typeCounts[type]})</Link>)}</nav></form>
       </div></section>
 
       <div className="mx-auto max-w-container-max px-gutter-mobile py-10 sm:px-gutter-tablet lg:px-gutter-desktop lg:py-12">
         {archive.error ? <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-950"><h2 className="font-editorial text-headline-md font-bold">Agenda belum dapat dimuat</h2><p className="mt-2 font-body-md text-body-md">Koneksi basis data sedang tidak tersedia. Silakan muat ulang beberapa saat lagi.</p></div> : null}
         {archive.featured ? <FeaturedEvent event={archive.featured} /> : null}
 
-        <div className={`grid gap-8 ${archive.featured ? 'mt-10' : ''} lg:grid-cols-[minmax(0,1fr)_21rem]`}><section><div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4"><div className="flex items-center gap-3"><span className="size-3 rounded-full bg-primary" /><h2 className="font-editorial text-headline-md font-bold text-primary">{eventType !== 'all' ? getEventTypeLabel(eventType) : query ? `Hasil pencarian “${query}”` : 'Jadwal Safari Dakwah'}</h2></div><p className="font-caption text-caption text-text-body">{archive.totalDocs ? `Menampilkan ${start}–${end} dari ${archive.totalDocs} agenda` : 'Belum ada agenda'}</p></div>
-          {archive.records.length ? <div className="space-y-4">{archive.records.map((event) => <EventCard event={event} key={event.id} />)}</div> : !archive.error ? <div className="rounded-2xl border border-dashed border-primary/25 bg-white px-6 py-14 text-center"><CalendarDays aria-hidden="true" className="mx-auto size-9 text-primary/45" /><h2 className="mt-4 font-editorial text-headline-md font-bold text-primary">Belum ada agenda yang cocok</h2><p className="mx-auto mt-2 max-w-md font-body-sm text-body-sm leading-6 text-text-body">Coba wilayah atau kata kunci lain.</p><Link className="mt-5 inline-flex rounded-full bg-primary px-5 py-2.5 font-label-sm text-label-sm font-bold text-white" href="/agenda">Lihat semua agenda</Link></div> : null}
+        <div className={`grid gap-8 ${archive.featured ? 'mt-10' : ''} lg:grid-cols-[minmax(0,1fr)_21rem]`}><section><div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4"><div className="flex items-center gap-3"><span className="size-3 rounded-full bg-primary" /><h2 className="font-editorial text-headline-md font-bold text-primary">{eventType !== 'all' ? getEventTypeLabel(eventType) : query ? `Hasil pencarian “${query}”` : 'Jadwal Safari Dakwah'}</h2></div><p className="font-caption text-caption text-text-body">{archive.totalDocs ? `Menampilkan ${start}–${end} dari ${archive.totalDocs} agenda` : archive.featured ? 'Belum ada agenda lain' : 'Belum ada agenda'}</p></div>
+          {archive.records.length ? <div className="space-y-4">{archive.records.map((event) => <EventCard event={event} key={event.id} />)}</div> : !archive.error && !archive.featured ? <div className="rounded-2xl border border-dashed border-primary/25 bg-white px-6 py-14 text-center"><CalendarDays aria-hidden="true" className="mx-auto size-9 text-primary/45" /><h2 className="mt-4 font-editorial text-headline-md font-bold text-primary">Belum ada agenda yang cocok</h2><p className="mx-auto mt-2 max-w-md font-body-sm text-body-sm leading-6 text-text-body">Coba wilayah atau kata kunci lain.</p><Link className="mt-5 inline-flex rounded-full bg-primary px-5 py-2.5 font-label-sm text-label-sm font-bold text-white" href="/agenda">Lihat semua agenda</Link></div> : null}
           {archive.totalPages > 1 ? <nav aria-label="Navigasi halaman agenda" className="mt-8 flex items-center justify-between rounded-2xl border border-border bg-white p-3"><p className="hidden font-caption text-caption text-text-body sm:block">Halaman {archive.page} dari {archive.totalPages}</p><div className="ml-auto flex items-center gap-2">{archive.page > 1 ? <Link aria-label="Halaman sebelumnya" className="grid size-10 place-items-center rounded-xl border border-border hover:text-primary" href={buildAgendaURL({ city, eventType, page: archive.page - 1, query })}><ChevronLeft aria-hidden="true" className="size-4" /></Link> : null}{Array.from({ length: archive.totalPages }, (_, index) => index + 1).filter((number) => number === 1 || number === archive.totalPages || Math.abs(number - archive.page) <= 1).map((number) => <Link aria-current={number === archive.page ? 'page' : undefined} className={`grid size-10 place-items-center rounded-xl border font-label-sm text-label-sm font-bold ${number === archive.page ? 'border-primary bg-primary text-white' : 'border-border hover:text-primary'}`} href={buildAgendaURL({ city, eventType, page: number, query })} key={number}>{number}</Link>)}{archive.page < archive.totalPages ? <Link aria-label="Halaman berikutnya" className="grid size-10 place-items-center rounded-xl border border-border hover:text-primary" href={buildAgendaURL({ city, eventType, page: archive.page + 1, query })}><ChevronRight aria-hidden="true" className="size-4" /></Link> : null}</div></nav> : null}
 
           {archive.completedEvents.length ? <section className="mt-12"><div className="mb-5 flex items-end justify-between gap-4"><div className="flex items-center gap-3"><span className="size-3 rounded-full bg-secondary" /><h2 className="font-editorial text-headline-md font-bold text-primary">Dokumentasi Safari Terkini</h2></div></div><div className="grid gap-5 md:grid-cols-3">{archive.completedEvents.map((event) => { const imageURL = getEventImageURL(event.poster); const media = isEventMedia(event.poster) ? event.poster : null; return <article className="overflow-hidden rounded-2xl border border-border bg-white" key={event.id}>{imageURL ? <div className="relative aspect-[4/3] bg-surface-container-low"><Image alt={media?.alt || 'Dokumentasi safari dakwah'} className="object-cover" fill sizes="(max-width: 768px) 100vw, 30vw" src={imageURL} /></div> : null}<div className="p-5"><p className="font-label-sm text-label-sm font-bold text-secondary">{event.city || 'Safari Dakwah'} • {formatEventDate(event.startDate)}</p><h3 className="mt-2 font-editorial text-[1.05rem] font-bold leading-snug text-primary"><Link href={`/agenda/${event.slug}`}>{event.title}</Link></h3><Link className="mt-4 inline-flex items-center gap-1 font-label-sm text-label-sm font-bold text-primary" href={`/agenda/${event.slug}`}>Baca catatan <ArrowRight aria-hidden="true" className="size-3.5" /></Link></div></article> })}</div></section> : null}
