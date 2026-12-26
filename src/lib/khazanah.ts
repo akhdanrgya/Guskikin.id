@@ -1,7 +1,6 @@
 import { cache } from 'react'
 
 import config from '@payload-config'
-import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintext'
 import { getPayload, type Where } from 'payload'
 
 import type { Category, Khazanah } from '@/payload-types'
@@ -45,16 +44,6 @@ export const khazanahTypes = Object.keys(khazanahTypeLabels) as KhazanahType[]
 
 export const isKhazanahTopic = (value: Khazanah['topic']): value is Category =>
   Boolean(value && typeof value === 'object' && 'title' in value)
-
-export const getKhazanahExcerpt = (content: Khazanah['content'], maxLength = 180) => {
-  if (!content) return null
-
-  const text = convertLexicalToPlaintext({ data: content }).replace(/\s+/g, ' ').trim()
-  if (text.length <= maxLength) return text || null
-
-  const shortened = text.slice(0, maxLength)
-  return `${shortened.slice(0, shortened.lastIndexOf(' ')) || shortened}…`
-}
 
 const sortFields: Record<KhazanahSort, string> = {
   // Not `-year`: Postgres would list every undated record first.

@@ -8,11 +8,11 @@ import { RelatedContentSection } from '@/components/shared/RelatedContentSection
 import { ShareActions } from '@/components/shared/ShareActions'
 import {
   getKhazanahBySlug,
-  getKhazanahExcerpt,
   getRelatedKhazanah,
   isKhazanahTopic,
   khazanahTypeLabels,
 } from '@/lib/khazanah'
+import { getRichTextExcerpt } from '@/lib/rich-text'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const record = await getKhazanahBySlug(slug)
   if (!record) return { title: 'Naskah tidak ditemukan | guskikin.id' }
 
-  const description = getKhazanahExcerpt(record.content, 155) ?? undefined
+  const description = getRichTextExcerpt(record.content, 155) ?? undefined
   return {
     title: `${record.title} | guskikin.id`,
     description,
@@ -37,7 +37,7 @@ export default async function KhazanahDetailPage({ params }: PageProps) {
   if (!record) notFound()
 
   const topic = isKhazanahTopic(record.topic) ? record.topic : null
-  const excerpt = getKhazanahExcerpt(record.content)
+  const excerpt = getRichTextExcerpt(record.content)
   const typeLabel = khazanahTypeLabels[record.type]
   const related = await getRelatedKhazanah(record)
   const details = [
@@ -106,7 +106,7 @@ export default async function KhazanahDetailPage({ params }: PageProps) {
           archiveLabel="Lihat semua khazanah"
           items={related.map((item) => ({
             date: item.year ? String(item.year) : null,
-            description: getKhazanahExcerpt(item.content, 120),
+            description: getRichTextExcerpt(item.content, 120),
             eyebrow: khazanahTypeLabels[item.type],
             href: `/khazanah/${item.slug}`,
             title: item.title,

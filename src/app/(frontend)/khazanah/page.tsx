@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { ArchivePagination } from '@/components/shared/ArchivePagination'
 import {
   getKhazanahArchive,
-  getKhazanahExcerpt,
   isKhazanahTopic,
   KHAZANAH_PAGE_SIZE,
   khazanahTypeLabels,
@@ -13,6 +12,7 @@ import {
   type KhazanahFilters,
   type KhazanahSort,
 } from '@/lib/khazanah'
+import { getRichTextExcerpt } from '@/lib/rich-text'
 import type { Khazanah } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
@@ -67,7 +67,7 @@ const pillClass = (active: boolean) =>
 
 const KhazanahCard = ({ record }: { record: Khazanah }) => {
   const topic = isKhazanahTopic(record.topic) ? record.topic : null
-  const excerpt = getKhazanahExcerpt(record.content)
+  const excerpt = getRichTextExcerpt(record.content)
   const meta = [topic?.title, record.source].filter(Boolean).join(' · ')
 
   return (
