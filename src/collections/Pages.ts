@@ -1,6 +1,8 @@
 import type { CollectionConfig } from 'payload'
 
 import { contentAccess, isEditor } from '@/access/roles'
+import { slugField } from '@/fields/slug'
+import { reservedPageSlugs } from '@/lib/site'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -18,15 +20,7 @@ export const Pages: CollectionConfig = {
       type: 'text',
       required: true,
     },
-    {
-      name: 'slug',
-      type: 'text',
-      required: true,
-      unique: true,
-      admin: {
-        position: 'sidebar',
-      },
-    },
+    slugField({ reserved: reservedPageSlugs }),
     {
       name: 'content',
       type: 'richText',

@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { contentAccess } from '@/access/roles'
+import { slugField } from '@/fields/slug'
 
 export const Authors: CollectionConfig = {
   slug: 'authors',
@@ -14,12 +15,7 @@ export const Authors: CollectionConfig = {
       type: 'text',
       required: true,
     },
-    {
-      name: 'slug',
-      type: 'text',
-      required: true,
-      unique: true,
-    },
+    slugField({ from: 'name', sidebar: false }),
     {
       name: 'bio',
       type: 'textarea',

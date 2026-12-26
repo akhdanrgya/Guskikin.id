@@ -10,6 +10,7 @@ import { s3Storage } from '@payloadcms/storage-s3'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { Files } from './collections/Files'
 import { Posts } from './collections/Posts'
 import { News } from './collections/News'
 import { Categories } from './collections/Categories'
@@ -22,6 +23,7 @@ import { MediaContents } from './collections/MediaContents'
 import { Scholars } from './collections/Scholars'
 import { CommunityPosts } from './collections/CommunityPosts'
 import { Pages } from './collections/Pages'
+import { Subscribers } from './collections/Subscribers'
 
 import { SiteSettings } from './globals/SiteSettings'
 import { Header } from './globals/Header'
@@ -31,6 +33,18 @@ import { analyticsEndpoints } from './lib/analytics'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+const storage = {
+  bucket: process.env.S3_BUCKET || '',
+  config: {
+    credentials: {
+      accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
+      secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
+    },
+    endpoint: process.env.S3_ENDPOINT || '',
+    region: process.env.S3_REGION || 'auto',
+  },
+}
 
 export default buildConfig({
   admin: {
@@ -57,6 +71,7 @@ export default buildConfig({
   collections: [
     Users,
     Media,
+    Files,
     Posts,
     News,
     Categories,
@@ -69,6 +84,7 @@ export default buildConfig({
     Scholars,
     CommunityPosts,
     Pages,
+    Subscribers,
   ],
   endpoints: analyticsEndpoints,
   globals: [SiteSettings, Header, Footer, Homepage],
@@ -85,21 +101,25 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URI || '',
     },
+    // The visitor statistics tables are created by a migration, not by a collection. Without this,
+    // the schema sync of `pnpm dev` drops them.
+    tablesFilter: ['!gk_analytics_*'],
   }),
   sharp,
   plugins: [
     s3Storage({
+      ...storage,
       collections: {
         media: true,
       },
-      bucket: process.env.S3_BUCKET || '',
-      config: {
-        endpoint: process.env.S3_ENDPOINT || '',
-        region: process.env.S3_REGION || 'auto',
-        credentials: {
-          accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
-          secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
-        },
+    }),
+    // Recordings exceed the 4.5 MB request limit on Vercel, so the browser exchanges them with the
+    // bucket directly. Uploading needs a CORS rule on the bucket that allows PUT from the site.
+    s3Storage({
+      ...storage,
+      clientUploads: true,
+      collections: {
+        files: { signedDownloads: true },
       },
     }),
   ],

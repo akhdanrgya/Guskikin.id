@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { contentAccess } from '@/access/roles'
+import { slugField } from '@/fields/slug'
 
 export const Dawuh: CollectionConfig = {
   slug: 'dawuh',
@@ -14,15 +15,7 @@ export const Dawuh: CollectionConfig = {
       type: 'textarea',
       required: true,
     },
-    {
-      name: 'slug',
-      type: 'text',
-      required: true,
-      unique: true,
-      admin: {
-        position: 'sidebar',
-      },
-    },
+    slugField({ from: 'quote' }),
     {
       name: 'context',
       type: 'text',

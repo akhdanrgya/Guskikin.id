@@ -26,3 +26,23 @@ export const siteContact = {
     url: 'https://wa.me/6285195531926',
   },
 } as const
+
+/** First segments that belong to fixed routes, so a page from the admin panel cannot use them. */
+export const reservedPageSlugs = [
+  'admin',
+  'agenda',
+  'api',
+  'artikel',
+  'berita',
+  'cari',
+  'dawuh',
+  'kebijakan-privasi',
+  'khazanah',
+  'komunitas',
+  'kontak',
+  'media',
+  'pedoman-media',
+  'penulis',
+  'tag',
+  'tentang',
+] as const

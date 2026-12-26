@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { contentAccess } from '@/access/roles'
+import { slugField } from '@/fields/slug'
 
 export const Khazanah: CollectionConfig = {
   slug: 'khazanah',
@@ -14,15 +15,7 @@ export const Khazanah: CollectionConfig = {
       type: 'text',
       required: true,
     },
-    {
-      name: 'slug',
-      type: 'text',
-      required: true,
-      unique: true,
-      admin: {
-        position: 'sidebar',
-      },
-    },
+    slugField({ reserved: ['sanad'] }),
     {
       name: 'type',
       type: 'select',
