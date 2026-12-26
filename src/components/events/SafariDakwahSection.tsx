@@ -43,7 +43,7 @@ export function SafariDakwahSection({ events }: { events: Event[] }) {
           title="Safari Dakwah & Agenda Terjadwal"
           titleId="agenda-title"
           description="Informasi resmi kehadiran majelis, forum bahtsul masail, dan silaturahmi keumatan."
-          href="/agenda"
+          href="/agenda/kalender"
           linkLabel="Lihat kalender lengkap"
           icon={CalendarDays}
         />

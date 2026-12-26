@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 
 import { ArticleImage } from '@/components/articles/ArticleImage'
 import { AuthorProfile } from '@/components/authors/AuthorProfile'
+import { JsonLd } from '@/components/shared/JsonLd'
 import { ShareActions } from '@/components/shared/ShareActions'
 import { RelatedContentSection } from '@/components/shared/RelatedContentSection'
 import { TagLinks } from '@/components/shared/TagLinks'
@@ -20,6 +21,7 @@ import {
 } from '@/lib/articles'
 import { createPageMetadata, getContentPath, getPublicationDate } from '@/lib/metadata'
 import { getReadingTime } from '@/lib/reading-time'
+import { createArticleData, createBreadcrumbData } from '@/lib/structured-data'
 
 export const dynamic = 'force-dynamic'
 
@@ -57,22 +59,22 @@ export default async function ArticleDetailPage({ params }: PageProps) {
   const hasImage = Boolean(getMediaURL(post.featuredImage, 'feature'))
   const relatedArticles = await getRelatedArticles(post)
 
-  const structuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    author: authors.map((author) => ({ '@type': 'Person', name: author.name })),
-    dateModified: post.updatedAt,
-    datePublished: post.publishedAt || post.createdAt,
-    description: post.excerpt || undefined,
-    headline: post.title,
-    image: getMediaURL(post.featuredImage, 'feature') || undefined,
-  }
-
   return (
     <article className="bg-[#f7f9fc]">
-      <script
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
-        type="application/ld+json"
+      <JsonLd
+        data={createArticleData({
+          authors,
+          image: getMediaURL(post.featuredImage, 'feature'),
+          record: post,
+          section: 'artikel',
+          type: 'Article',
+        })}
+      />
+      <JsonLd
+        data={createBreadcrumbData([
+          { name: 'Artikel', path: '/artikel' },
+          { name: post.title, path: getContentPath('artikel', post.slug) },
+        ])}
       />
 
       <header className="border-b border-border bg-white">

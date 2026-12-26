@@ -16,6 +16,9 @@ export const siteTitle = 'guskikin.id — Khazanah Pemikiran & Dakwah'
 export const siteDescription =
   'Portal resmi khazanah pemikiran, gagasan kebangsaan, dan rekam jejak dakwah K.H. Abdul Hakim Mahfudz.'
 
+/** Decorative pattern for content without a picture. */
+export const FALLBACK_IMAGE = '/images/cadangan.webp'
+
 export const absoluteURL = (path: string) => new URL(path, siteURL).toString()
 
 export const siteContact = {

@@ -6,6 +6,7 @@ import { notFound, permanentRedirect } from 'next/navigation'
 
 import { ArticleImage } from '@/components/articles/ArticleImage'
 import { AuthorProfile } from '@/components/authors/AuthorProfile'
+import { JsonLd } from '@/components/shared/JsonLd'
 import { ShareActions } from '@/components/shared/ShareActions'
 import { RelatedContentSection } from '@/components/shared/RelatedContentSection'
 import { TagLinks } from '@/components/shared/TagLinks'
@@ -21,6 +22,7 @@ import {
   getRelatedNews,
 } from '@/lib/news'
 import { getReadingTime } from '@/lib/reading-time'
+import { createArticleData, createBreadcrumbData } from '@/lib/structured-data'
 
 export const dynamic = 'force-dynamic'
 
@@ -62,6 +64,22 @@ export default async function NewsDetailPage({ params }: PageProps) {
 
   return (
     <article className="bg-[#f7f9fc]">
+      <JsonLd
+        data={createArticleData({
+          authors,
+          image: getNewsMediaURL(record.featuredImage, 'feature'),
+          record,
+          section: 'berita',
+          type: 'NewsArticle',
+        })}
+      />
+      <JsonLd
+        data={createBreadcrumbData([
+          { name: 'Berita', path: '/berita' },
+          { name: record.title, path: getContentPath('berita', record.slug) },
+        ])}
+      />
+
       <header className="border-b border-border bg-white">
         <div className="mx-auto max-w-5xl px-gutter-mobile py-10 sm:px-gutter-tablet lg:px-gutter-desktop lg:py-16">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 font-label-sm text-label-sm text-text-body">

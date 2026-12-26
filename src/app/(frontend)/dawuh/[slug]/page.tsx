@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { QuoteActions } from '@/components/dawuh/QuoteActions'
+import { JsonLd } from '@/components/shared/JsonLd'
 import { ShareActions } from '@/components/shared/ShareActions'
 import { RelatedContentSection } from '@/components/shared/RelatedContentSection'
 import {
@@ -17,6 +18,7 @@ import {
   isDawuhTopic,
 } from '@/lib/dawuh'
 import { createPageMetadata, getContentPath } from '@/lib/metadata'
+import { createBreadcrumbData } from '@/lib/structured-data'
 
 export const dynamic = 'force-dynamic'
 
@@ -29,7 +31,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return createPageMetadata({
     description: record.quote,
-    image: getDawuhImageURL(record.portrait),
+    image: getDawuhImageURL(record.portrait) || getContentPath('og/dawuh', record.slug),
     path: getContentPath('dawuh', record.slug),
     title: record.context || 'Mutiara Dawuh',
   })
@@ -49,6 +51,12 @@ export default async function DawuhDetailPage({ params }: PageProps) {
 
   return (
     <article className="bg-cream-bg">
+      <JsonLd
+        data={createBreadcrumbData([
+          { name: 'Dawuh', path: '/dawuh' },
+          { name: record.context || 'Mutiara Dawuh', path: getContentPath('dawuh', record.slug) },
+        ])}
+      />
       <header className="border-b border-border bg-white">
         <div className="mx-auto max-w-5xl px-gutter-mobile py-10 sm:px-gutter-tablet lg:px-gutter-desktop lg:py-14">
           <nav className="flex flex-wrap items-center gap-2 font-label-sm text-label-sm text-text-body" aria-label="Breadcrumb">

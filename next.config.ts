@@ -10,17 +10,14 @@ const mediaHostname = (() => {
 })()
 
 const nextConfig: NextConfig = {
+  // Fonts and logo that the share image route reads from disk at runtime.
+  outputFileTracingIncludes: {
+    '/og/[section]/[slug]': ['./src/assets/**/*'],
+  },
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'lh3.googleusercontent.com',
-        pathname: '/aida-public/**',
-      },
-      ...(mediaHostname
-        ? [{ protocol: 'https' as const, hostname: mediaHostname, pathname: '/**' }]
-        : []),
-    ],
+    remotePatterns: mediaHostname
+      ? [{ protocol: 'https', hostname: mediaHostname, pathname: '/**' }]
+      : [],
   },
 }
 
