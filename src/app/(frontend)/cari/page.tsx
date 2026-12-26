@@ -2,12 +2,15 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight, CalendarDays, Search, SearchX } from 'lucide-react'
 
+import { createPageMetadata } from '@/lib/metadata'
 import { searchSite, type GlobalSearchResult } from '@/lib/search'
 
-export const metadata: Metadata = {
-  title: 'Pencarian | guskikin.id',
+export const metadata: Metadata = createPageMetadata({
   description: 'Cari artikel, berita, dawuh, agenda, dan media dari seluruh arsip guskikin.id.',
-}
+  noIndex: true,
+  path: '/cari',
+  title: 'Pencarian',
+})
 
 type SearchParams = Promise<{ q?: string | string[] }>
 

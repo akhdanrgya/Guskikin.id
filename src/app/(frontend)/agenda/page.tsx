@@ -31,14 +31,10 @@ import {
   isEventMedia,
   type EventType,
 } from '@/lib/events'
+import { createArchiveMetadata } from '@/lib/metadata'
 import type { Event } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
-
-export const metadata: Metadata = {
-  title: 'Safari Dakwah & Agenda | guskikin.id',
-  description: 'Jadwal pengajian, silaturahmi pesantren, halaqah, dan agenda kebangsaan Gus Kikin.',
-}
 
 type SearchParams = Promise<{
   jenis?: string | string[]
@@ -115,6 +111,17 @@ const EventCard = ({ event }: { event: Event }) => {
     </article>
   )
 }
+
+export const generateMetadata = ({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> =>
+  createArchiveMetadata(
+    {
+      description:
+        'Jadwal pengajian, silaturahmi pesantren, halaqah, dan agenda kebangsaan Gus Kikin.',
+      path: '/agenda',
+      title: 'Safari Dakwah & Agenda',
+    },
+    searchParams,
+  )
 
 export default async function AgendaPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams

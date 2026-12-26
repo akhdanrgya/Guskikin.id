@@ -4,6 +4,7 @@ import Link from 'next/link'
 
 import { ArticleImage } from '@/components/articles/ArticleImage'
 import { AuthorProfile } from '@/components/authors/AuthorProfile'
+import { createArchiveMetadata } from '@/lib/metadata'
 import {
   formatNewsDate,
   getNewsArchive,
@@ -14,11 +15,6 @@ import {
 import type { News } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
-
-export const metadata: Metadata = {
-  title: 'Berita | guskikin.id',
-  description: 'Kabar terbaru, kegiatan, dan informasi resmi dari Gus Kikin dan guskikin.id.',
-}
 
 type SearchParams = Promise<{
   page?: string | string[]
@@ -90,6 +86,17 @@ function NewsCard({ record }: { record: News }) {
     </article>
   )
 }
+
+export const generateMetadata = ({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> =>
+  createArchiveMetadata(
+    {
+      description:
+        'Kabar terbaru, kegiatan, dan informasi resmi dari Gus Kikin dan guskikin.id.',
+      path: '/berita',
+      title: 'Berita',
+    },
+    searchParams,
+  )
 
 export default async function NewsArchivePage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams

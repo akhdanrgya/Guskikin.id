@@ -9,6 +9,7 @@ import { AuthorProfile } from '@/components/authors/AuthorProfile'
 import { ShareActions } from '@/components/shared/ShareActions'
 import { RelatedContentSection } from '@/components/shared/RelatedContentSection'
 import { getArticleBySlug } from '@/lib/articles'
+import { createPageMetadata, getContentPath, getPublicationDate } from '@/lib/metadata'
 import {
   formatNewsDate,
   getNewsAuthors,
@@ -28,18 +29,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!record) return { title: 'Berita tidak ditemukan | guskikin.id' }
 
-  return {
-    title: `${record.title} | guskikin.id`,
-    description: record.excerpt || undefined,
-    openGraph: {
-      description: record.excerpt || undefined,
-      images: getNewsMediaURL(record.featuredImage, 'feature')
-        ? [{ url: getNewsMediaURL(record.featuredImage, 'feature')! }]
-        : undefined,
-      title: record.title,
-      type: 'article',
+  return createPageMetadata({
+    article: {
+      authors: getNewsAuthors(record).map((author) => author.name),
+      modifiedTime: record.updatedAt,
+      publishedTime: getPublicationDate(record),
     },
-  }
+    description: record.excerpt,
+    image: getNewsMediaURL(record.featuredImage, 'feature'),
+    path: getContentPath('berita', record.slug),
+    title: record.title,
+  })
 }
 
 export default async function NewsDetailPage({ params }: PageProps) {

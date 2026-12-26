@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { siteDescription, siteTitle, siteURL } from "@/lib/site";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -16,8 +17,9 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "guskikin.id — Khazanah Pemikiran & Dakwah",
-  description: "Portal resmi khazanah pemikiran, gagasan kebangsaan, dan rekam jejak dakwah K.H. Abdul Hakim Mahfudz.",
+  description: siteDescription,
+  metadataBase: new URL(siteURL),
+  title: siteTitle,
 };
 
 export default function RootLayout({

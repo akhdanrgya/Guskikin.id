@@ -1,3 +1,5 @@
+import type { Metadata } from 'next'
+
 import { CommunitySection } from '@/components/community/CommunitySection'
 import { DawuhFeature } from '@/components/dawuh/DawuhFeature'
 import { EditorialHero } from '@/components/editorial/EditorialHero'
@@ -7,8 +9,12 @@ import { KhazanahSection } from '@/components/khazanah/KhazanahSection'
 import { MediaSection } from '@/components/media/MediaSection'
 import { NewsletterSection } from '@/components/shared/NewsletterSection'
 import { getHomepageContent } from '@/lib/homepage'
+import { createPageMetadata } from '@/lib/metadata'
+import { siteTitle } from '@/lib/site'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = createPageMetadata({ absoluteTitle: siteTitle, path: '/', title: siteTitle })
 
 export default async function Page() {
   const content = await getHomepageContent()

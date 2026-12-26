@@ -52,6 +52,7 @@ export const SiteFooter = () => {
             <Link href="/pedoman-media" className="hover:text-primary">Pedoman media</Link>
             <Link href="/kebijakan-privasi" className="hover:text-primary">Kebijakan privasi</Link>
             <Link href="/kontak" className="hover:text-primary">Kontak</Link>
+            <a href="/rss.xml" className="hover:text-primary">RSS</a>
           </div>
         </div>
       </div>

@@ -12,6 +12,7 @@ import {
   isKhazanahTopic,
   khazanahTypeLabels,
 } from '@/lib/khazanah'
+import { createPageMetadata, getContentPath } from '@/lib/metadata'
 import { getRichTextExcerpt } from '@/lib/rich-text'
 
 export const dynamic = 'force-dynamic'
@@ -23,12 +24,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const record = await getKhazanahBySlug(slug)
   if (!record) return { title: 'Naskah tidak ditemukan | guskikin.id' }
 
-  const description = getRichTextExcerpt(record.content, 155) ?? undefined
-  return {
-    title: `${record.title} | guskikin.id`,
-    description,
-    openGraph: { description, title: record.title, type: 'article' },
-  }
+  return createPageMetadata({
+    article: { modifiedTime: record.updatedAt, publishedTime: record.createdAt },
+    description: getRichTextExcerpt(record.content, 155),
+    path: getContentPath('khazanah', record.slug),
+    title: record.title,
+  })
 }
 
 export default async function KhazanahDetailPage({ params }: PageProps) {

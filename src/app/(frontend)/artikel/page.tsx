@@ -22,15 +22,10 @@ import {
   getCategory,
   type ArticleSort,
 } from '@/lib/articles'
+import { createArchiveMetadata } from '@/lib/metadata'
 import type { Post } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
-
-export const metadata: Metadata = {
-  title: 'Artikel & Opini | guskikin.id',
-  description:
-    'Khazanah artikel, opini, fiqih peradaban, kemandirian pesantren, dan refleksi kebangsaan dari guskikin.id.',
-}
 
 type SearchParams = Promise<{
   kategori?: string | string[]
@@ -175,6 +170,17 @@ const ArticleCard = ({ index, post }: { index: number; post: Post }) => {
     </article>
   )
 }
+
+export const generateMetadata = ({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> =>
+  createArchiveMetadata(
+    {
+      description:
+        'Khazanah artikel, opini, fiqih peradaban, kemandirian pesantren, dan refleksi kebangsaan dari guskikin.id.',
+      path: '/artikel',
+      title: 'Artikel & Opini',
+    },
+    searchParams,
+  )
 
 export default async function ArticleArchivePage({
   searchParams,

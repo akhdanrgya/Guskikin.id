@@ -2,12 +2,14 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { StaticPage, StaticProse } from '@/components/shared/StaticPage'
+import { createPageMetadata } from '@/lib/metadata'
 import { siteContact } from '@/lib/site'
 
-export const metadata: Metadata = {
-  title: 'Pedoman Media | guskikin.id',
+export const metadata: Metadata = createPageMetadata({
   description: 'Cara redaksi guskikin.id memverifikasi, mengoreksi, dan mengizinkan pemakaian ulang isi situs.',
-}
+  path: '/pedoman-media',
+  title: 'Pedoman Media',
+})
 
 export default function MediaGuidelinesPage() {
   return (

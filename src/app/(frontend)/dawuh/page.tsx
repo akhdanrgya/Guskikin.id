@@ -26,15 +26,10 @@ import {
   isDawuhTopic,
 } from '@/lib/dawuh'
 import { getEventStatus } from '@/lib/event-status'
+import { createArchiveMetadata } from '@/lib/metadata'
 import type { Dawuh } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
-
-export const metadata: Metadata = {
-  title: 'Dawuh & Khazanah | guskikin.id',
-  description:
-    'Arsip petuah, mutiara hikmah, dan risalah keilmuan yang dikelola melalui kanal editorial guskikin.id.',
-}
 
 type SearchParams = Promise<{
   page?: string | string[]
@@ -138,6 +133,17 @@ const FeaturedDawuh = ({ record }: { record: Dawuh }) => {
     </article>
   )
 }
+
+export const generateMetadata = ({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> =>
+  createArchiveMetadata(
+    {
+      description:
+        'Arsip petuah, mutiara hikmah, dan risalah keilmuan yang dikelola melalui kanal editorial guskikin.id.',
+      path: '/dawuh',
+      title: 'Dawuh & Khazanah',
+    },
+    searchParams,
+  )
 
 export default async function DawuhPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams

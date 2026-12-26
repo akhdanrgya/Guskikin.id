@@ -12,16 +12,11 @@ import {
   type KhazanahFilters,
   type KhazanahSort,
 } from '@/lib/khazanah'
+import { createArchiveMetadata } from '@/lib/metadata'
 import { getRichTextExcerpt } from '@/lib/rich-text'
 import type { Khazanah } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
-
-export const metadata: Metadata = {
-  title: 'Khazanah Pemikiran | guskikin.id',
-  description:
-    'Pustaka digital naskah khotbah, transkrip pengajian, esai, kajian, dan dokumen keilmuan di guskikin.id.',
-}
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
@@ -102,6 +97,17 @@ const KhazanahCard = ({ record }: { record: Khazanah }) => {
     </article>
   )
 }
+
+export const generateMetadata = ({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> =>
+  createArchiveMetadata(
+    {
+      description:
+        'Pustaka digital naskah khotbah, transkrip pengajian, esai, kajian, dan dokumen keilmuan di guskikin.id.',
+      path: '/khazanah',
+      title: 'Khazanah Pemikiran',
+    },
+    searchParams,
+  )
 
 export default async function KhazanahPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams

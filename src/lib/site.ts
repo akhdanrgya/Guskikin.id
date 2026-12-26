@@ -1,3 +1,23 @@
+const PRODUCTION_URL = 'https://www.guskikin.id'
+
+/** Uses NEXT_PUBLIC_SITE_URL only when it is a public https address, so localhost never leaks into canonical URLs. */
+const getSiteURL = () => {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL
+  if (configured && URL.canParse(configured)) {
+    const url = new URL(configured)
+    if (url.protocol === 'https:') return url.origin
+  }
+  return PRODUCTION_URL
+}
+
+export const siteURL = getSiteURL()
+export const siteName = 'guskikin.id'
+export const siteTitle = 'guskikin.id — Khazanah Pemikiran & Dakwah'
+export const siteDescription =
+  'Portal resmi khazanah pemikiran, gagasan kebangsaan, dan rekam jejak dakwah K.H. Abdul Hakim Mahfudz.'
+
+export const absoluteURL = (path: string) => new URL(path, siteURL).toString()
+
 export const siteContact = {
   email: 'redaksi@guskikin.id',
   responsiblePerson: 'Dr. (cand.) Much. Syahril Mubarok, M.Hum.',
