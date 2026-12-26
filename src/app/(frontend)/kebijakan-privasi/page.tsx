@@ -3,7 +3,7 @@ import Link from 'next/link'
 
 import { StaticPage, StaticProse } from '@/components/shared/StaticPage'
 import { createPageMetadata } from '@/lib/metadata'
-import { siteContact } from '@/lib/site'
+import { googleAnalyticsID, siteContact } from '@/lib/site'
 
 export const generateMetadata = (): Promise<Metadata> => createPageMetadata({
   description: 'Data yang dicatat guskikin.id saat Anda berkunjung, kegunaannya, dan hak Anda atas data itu.',
@@ -40,6 +40,13 @@ export default function PrivacyPolicyPage() {
           pesan, dan memakainya untuk menanggapi pesan tersebut.
         </p>
 
+        <h2 id="buletin">Buletin</h2>
+        <p>
+          Bila Anda mendaftar buletin, kami menyimpan alamat email, waktu pendaftaran, dan halaman tempat Anda
+          mendaftar. Data ini hanya dipakai untuk mengirim buletin. Anda dapat berhenti kapan saja dengan menulis
+          ke <a href={`mailto:${siteContact.email}`}>{siteContact.email}</a>, lalu alamat Anda kami hapus.
+        </p>
+
         <h2>Cookie</h2>
         <p>Kami memasang dua cookie untuk statistik pembaca:</p>
         <ul>
@@ -63,6 +70,12 @@ export default function PrivacyPolicyPage() {
             <strong>Vercel</strong> menjalankan situs ini dan menyediakan statistik kunjungan tambahan melalui Vercel
             Analytics.
           </li>
+          {googleAnalyticsID ? (
+            <li>
+              <strong>Google Analytics</strong> memasang cookie sendiri dan mencatat halaman yang dibuka, jenis
+              perangkat, serta perkiraan lokasi untuk statistik pembaca.
+            </li>
+          ) : null}
           <li>
             <strong>YouTube</strong> menerima data dari peramban Anda saat halaman yang memuat videonya dibuka. Kami
             memakai mode privasi yang disediakan YouTube.

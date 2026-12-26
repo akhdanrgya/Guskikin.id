@@ -16,6 +16,9 @@ export const siteTitle = 'guskikin.id — Khazanah Pemikiran & Dakwah'
 export const siteDescription =
   'Portal resmi khazanah pemikiran, gagasan kebangsaan, dan rekam jejak dakwah K.H. Abdul Hakim Mahfudz.'
 
+const analyticsID = process.env.NEXT_PUBLIC_GA_ID?.trim() ?? ''
+export const googleAnalyticsID = /^G-[A-Z0-9]+$/.test(analyticsID) ? analyticsID : null
+
 /** Decorative pattern for content without a picture. */
 export const FALLBACK_IMAGE = '/images/cadangan.webp'
 

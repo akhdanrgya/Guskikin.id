@@ -3,7 +3,6 @@ import { sql } from '@payloadcms/db-postgres'
 import { getPayload } from 'payload'
 
 import {
-  contentTypes,
   getContentItems,
   type ContentCollection,
   type ContentItem,
