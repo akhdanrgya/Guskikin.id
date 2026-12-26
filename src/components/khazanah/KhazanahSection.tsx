@@ -3,22 +3,10 @@ import Link from 'next/link'
 
 import { HomepageSectionEmptyState } from '@/components/shared/HomepageSectionEmptyState'
 import { SectionHeading } from '@/components/shared/SectionHeading'
-import type { Category, Khazanah } from '@/payload-types'
-
-const typeLabels: Record<Khazanah['type'], string> = {
-  dawuh: 'Dawuh',
-  dokumen: 'Dokumen',
-  esai: 'Esai',
-  kajian: 'Kajian',
-  khotbah: 'Naskah Khotbah',
-  sanad: 'Sanad Keilmuan',
-  transkrip: 'Transkrip Pengajian',
-}
+import { isKhazanahTopic, khazanahTypeLabels } from '@/lib/khazanah'
+import type { Khazanah } from '@/payload-types'
 
 const icons = [ScrollText, FileText, BookOpenText] as const
-
-const isCategory = (value: Khazanah['topic']): value is Category =>
-  Boolean(value && typeof value === 'object' && 'title' in value)
 
 export function KhazanahSection({ collections }: { collections: Khazanah[] }) {
   if (!collections.length) {
@@ -52,7 +40,7 @@ export function KhazanahSection({ collections }: { collections: Khazanah[] }) {
             const Icon = icons[index % icons.length]
             const meta = [
               item.year ? String(item.year) : null,
-              isCategory(item.topic) ? `Tema ${item.topic.title}` : null,
+              isKhazanahTopic(item.topic) ? `Tema ${item.topic.title}` : null,
               item.source,
             ].filter(Boolean).join(' · ')
 
@@ -64,8 +52,8 @@ export function KhazanahSection({ collections }: { collections: Khazanah[] }) {
                   </span>
                   <span className="font-headline-md text-headline-md font-bold text-white/15" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                 </div>
-                <span className="mt-space-lg block font-label-sm text-label-sm font-bold uppercase tracking-[0.1em] text-[#f5bd66]">{typeLabels[item.type]}</span>
-                <Link href="/khazanah" className="mt-space-xs block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-primary">
+                <span className="mt-space-lg block font-label-sm text-label-sm font-bold uppercase tracking-[0.1em] text-[#f5bd66]">{khazanahTypeLabels[item.type]}</span>
+                <Link href={`/khazanah/${item.slug}`} className="mt-space-xs block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-primary">
                   <h3 className="font-headline-sm text-[1.35rem] font-semibold leading-snug text-white transition-colors group-hover:text-[#f5bd66]">{item.title}</h3>
                 </Link>
                 {meta ? <p className="mt-space-lg border-t border-white/10 pt-space-md font-body-sm text-body-sm text-white/55">{meta}</p> : null}
