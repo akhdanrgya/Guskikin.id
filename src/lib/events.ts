@@ -1,5 +1,6 @@
 import config from '@payload-config'
 import { getPayload, type Payload, type Where } from 'payload'
+import { cache } from 'react'
 
 import {
   getEventStatus,
@@ -266,23 +267,19 @@ export const getEventArchive = async ({
   }
 }
 
-export const getEventBySlug = async (slug: string) => {
-  try {
-    const payload = await getPayload({ config })
-    const result = await payload.find({
-      collection: 'events',
-      depth: 1,
-      limit: 1,
-      overrideAccess: false,
-      pagination: false,
-      where: { slug: { equals: slug } },
-    })
-    return result.docs[0] ?? null
-  } catch (error) {
-    console.error(`Unable to load event ${slug}`, error)
-    return null
-  }
-}
+/** Database errors are thrown on purpose, so an outage is not reported as a missing page. */
+export const getEventBySlug = cache(async (slug: string) => {
+  const payload = await getPayload({ config })
+  const result = await payload.find({
+    collection: 'events',
+    depth: 1,
+    limit: 1,
+    overrideAccess: false,
+    pagination: false,
+    where: { slug: { equals: slug } },
+  })
+  return result.docs[0] ?? null
+})
 
 export const getRelatedEvents = async (event: Event, limit = 3) => {
   try {
