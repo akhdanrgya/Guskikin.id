@@ -56,7 +56,9 @@ export const draftContentAccess: CollectionConfig['access'] = {
     hasRole(req.user, 'author') ||
     (hasRole(req.user, 'contributor') && data?._status !== 'published'),
   delete: isEditor,
-  read: () => true,
+  // Signed-in staff see drafts; the public API only ever returns published records.
+  read: ({ req }) =>
+    hasRole(req.user, 'contributor') || { _status: { equals: 'published' } },
   update: ({ data, req }) => {
     if (hasRole(req.user, 'author')) return true
     if (!hasRole(req.user, 'contributor') || data?._status === 'published') return false
