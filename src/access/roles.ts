@@ -6,6 +6,7 @@ import {
   type CollectionConfig,
   type FieldAccess,
   type PayloadRequest,
+  type Where,
 } from 'payload'
 
 import type { User } from '@/payload-types'
@@ -50,6 +51,20 @@ export const contentAccess: CollectionConfig['access'] = {
   update: isAuthor,
 }
 
+/** Records dated in the future stay hidden from the public until that moment. */
+const isDue = (): Where => ({
+  or: [
+    { publishedAt: { exists: false } },
+    { publishedAt: { less_than_equal: new Date().toISOString() } },
+  ],
+})
+
+/** Like `contentAccess`, for collections with a publication date but no drafts. */
+export const scheduledContentAccess: CollectionConfig['access'] = {
+  ...contentAccess,
+  read: ({ req }) => hasRole(req.user, 'contributor') || isDue(),
+}
+
 /** Collections with drafts: contributors may write drafts, authors and above may publish. */
 export const draftContentAccess: CollectionConfig['access'] = {
   create: ({ data, req }) =>
@@ -58,7 +73,9 @@ export const draftContentAccess: CollectionConfig['access'] = {
   delete: isEditor,
   // Signed-in staff see drafts; the public API only ever returns published records.
   read: ({ req }) =>
-    hasRole(req.user, 'contributor') || { _status: { equals: 'published' } },
+    hasRole(req.user, 'contributor') || {
+      and: [{ _status: { equals: 'published' } }, isDue()],
+    },
   update: ({ data, req }) => {
     if (hasRole(req.user, 'author')) return true
     if (!hasRole(req.user, 'contributor') || data?._status === 'published') return false

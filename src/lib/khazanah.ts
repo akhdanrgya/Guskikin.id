@@ -3,6 +3,7 @@ import { cache } from 'react'
 import config from '@payload-config'
 import { getPayload, type Where } from 'payload'
 
+import { decodeSlug } from '@/lib/slug'
 import type { Category, Khazanah } from '@/payload-types'
 
 export const KHAZANAH_PAGE_SIZE = 8
@@ -136,7 +137,7 @@ export const getKhazanahBySlug = cache(async (slug: string) => {
     limit: 1,
     overrideAccess: false,
     pagination: false,
-    where: { slug: { equals: slug } },
+    where: { slug: { equals: decodeSlug(slug) } },
   })
   return result.docs[0] ?? null
 })

@@ -1,5 +1,7 @@
 import Image from 'next/image'
+import Link from 'next/link'
 
+import { getContentPath } from '@/lib/metadata'
 import type { Author, Media } from '@/payload-types'
 
 const isMedia = (value: Author['avatar']): value is Media =>
@@ -29,6 +31,9 @@ export function AuthorProfile({
 }: AuthorProfileProps) {
   const name = author?.name || 'Tim Redaksi Guskikin'
   const bio = author?.bio || 'Redaksi guskikin.id'
+  const nameLink = author ? (
+    <Link className="hover:underline" href={getContentPath('penulis', author.slug)}>{name}</Link>
+  ) : name
   const avatar = isMedia(author?.avatar) ? author.avatar : null
 
   if (compact) {
@@ -49,7 +54,7 @@ export function AuthorProfile({
           )}
         </span>
         <span className="min-w-0">
-          <span className={`block truncate font-label-sm text-label-sm font-bold ${tone === 'inverse' ? 'text-white' : 'text-primary'}`}>{name}</span>
+          <span className={`block truncate font-label-sm text-label-sm font-bold ${tone === 'inverse' ? 'text-white' : 'text-primary'}`}>{nameLink}</span>
           <span className={`block line-clamp-1 font-caption text-caption ${tone === 'inverse' ? 'text-white/70' : 'text-text-body'}`}>{bio}</span>
         </span>
       </div>
@@ -73,7 +78,7 @@ export function AuthorProfile({
         )}
       </span>
       <div className="min-w-0">
-        <p className="font-label-md text-label-md font-bold text-primary">{name}</p>
+        <p className="font-label-md text-label-md font-bold text-primary">{nameLink}</p>
         <p className="mt-1 font-body-sm text-body-sm leading-5 text-text-body">{bio}</p>
       </div>
     </section>

@@ -4,8 +4,6 @@ import {
   ArrowRight,
   BookOpen,
   CalendarDays,
-  ChevronLeft,
-  ChevronRight,
   Clock3,
   Mail,
   Search,
@@ -14,6 +12,9 @@ import {
 
 import { ArticleImage } from '@/components/articles/ArticleImage'
 import { AuthorProfile } from '@/components/authors/AuthorProfile'
+import { ArchivePagination } from '@/components/shared/ArchivePagination'
+import { SubscribeForm } from '@/components/shared/SubscribeForm'
+import { TagLinks } from '@/components/shared/TagLinks'
 import {
   ARTICLE_PAGE_SIZE,
   formatArticleDate,
@@ -23,6 +24,7 @@ import {
   type ArticleSort,
 } from '@/lib/articles'
 import { createArchiveMetadata } from '@/lib/metadata'
+import { getReadingTime } from '@/lib/reading-time'
 import type { Post } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
@@ -64,11 +66,11 @@ const ArticleMeta = ({ post }: { post: Post }) => (
   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-label-sm text-label-sm text-text-body">
     <span className="inline-flex items-center gap-1.5 font-semibold text-secondary">
       <CalendarDays aria-hidden="true" className="size-3.5" />
-      {formatArticleDate(post.publishedAt)}
+      {formatArticleDate(post.publishedAt || post.createdAt)}
     </span>
     <span className="inline-flex items-center gap-1.5">
       <Clock3 aria-hidden="true" className="size-3.5" />
-      {post.readingTime || 5} menit baca
+      {getReadingTime(post)} menit baca
     </span>
   </div>
 )
@@ -299,48 +301,23 @@ export default async function ArticleArchivePage({
               </div>
             ) : null}
 
-            {archive.totalPages > 1 ? (
-              <nav aria-label="Navigasi halaman artikel" className="mt-8 flex items-center justify-between rounded-2xl border border-border bg-white p-3">
-                <p className="hidden font-caption text-caption text-text-body sm:block">Halaman {archive.page} dari {archive.totalPages}</p>
-                <div className="ml-auto flex items-center gap-2">
-                  {archive.page > 1 ? (
-                    <Link aria-label="Halaman sebelumnya" className="grid size-10 place-items-center rounded-xl border border-border hover:border-primary/30 hover:text-primary" href={buildArchiveURL({ category: categorySlug, page: archive.page - 1, query, sort })}>
-                      <ChevronLeft aria-hidden="true" className="size-4" />
-                    </Link>
-                  ) : null}
-                  {Array.from({ length: archive.totalPages }, (_, index) => index + 1)
-                    .filter((number) => number === 1 || number === archive.totalPages || Math.abs(number - archive.page) <= 1)
-                    .map((number, index, visiblePages) => (
-                      <span className="contents" key={number}>
-                        {index > 0 && number - visiblePages[index - 1] > 1 ? <span className="px-1 text-text-body">…</span> : null}
-                        <Link
-                          aria-current={number === archive.page ? 'page' : undefined}
-                          className={`grid size-10 place-items-center rounded-xl border font-label-sm text-label-sm font-bold ${number === archive.page ? 'border-primary bg-primary text-white' : 'border-border hover:border-primary/30 hover:text-primary'}`}
-                          href={buildArchiveURL({ category: categorySlug, page: number, query, sort })}
-                        >
-                          {number}
-                        </Link>
-                      </span>
-                    ))}
-                  {archive.page < archive.totalPages ? (
-                    <Link aria-label="Halaman berikutnya" className="grid size-10 place-items-center rounded-xl border border-border hover:border-primary/30 hover:text-primary" href={buildArchiveURL({ category: categorySlug, page: archive.page + 1, query, sort })}>
-                      <ChevronRight aria-hidden="true" className="size-4" />
-                    </Link>
-                  ) : null}
-                </div>
-              </nav>
-            ) : null}
+            <ArchivePagination
+              getHref={(target) => buildArchiveURL({ category: categorySlug, page: target, query, sort })}
+              label="Navigasi halaman artikel"
+              page={archive.page}
+              totalPages={archive.totalPages}
+            />
           </section>
 
           <aside className="space-y-5">
             <section className="rounded-2xl border border-border bg-white p-5">
               <span className="font-label-sm text-label-sm font-bold uppercase tracking-[0.12em] text-secondary">Jelajah Khazanah</span>
               <h2 className="mt-1 font-editorial text-headline-sm font-bold text-text-headline">Topik Pilihan</h2>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {archive.tags.length ? archive.tags.map((tag) => (
-                  <span className="rounded-full border border-border bg-surface-muted px-3 py-1.5 font-caption text-caption font-semibold text-text-body" key={tag.id}>#{tag.title.replaceAll(' ', '')}</span>
-                )) : (
-                  <p className="font-body-sm text-body-sm leading-6 text-text-body">Tag dari Payload akan tampil otomatis di sini.</p>
+              <div className="mt-4">
+                {archive.tags.length ? (
+                  <TagLinks tags={archive.tags} />
+                ) : (
+                  <p className="font-body-sm text-body-sm leading-6 text-text-body">Belum ada topik pilihan.</p>
                 )}
               </div>
             </section>
@@ -356,11 +333,9 @@ export default async function ArticleArchivePage({
 
             <section className="rounded-2xl border border-border bg-white p-5">
               <Mail aria-hidden="true" className="size-5 text-primary" />
-              <h2 className="mt-3 font-editorial text-headline-sm font-bold text-text-headline">Buletin Khazanah Mingguan</h2>
-              <p className="mt-2 font-body-sm text-body-sm leading-6 text-text-body">Dapatkan pilihan artikel, dawuh Jumat, dan agenda safari secara berkala.</p>
-              <Link className="mt-4 inline-flex w-full items-center justify-center rounded-xl border border-primary px-4 py-3 font-label-sm text-label-sm font-bold text-primary hover:bg-primary hover:text-white" href="/tentang">
-                Daftar buletin gratis
-              </Link>
+              <h2 className="mt-3 font-editorial text-headline-sm font-bold text-text-headline">Buletin Khazanah</h2>
+              <p className="mb-4 mt-2 font-body-sm text-body-sm leading-6 text-text-body">Pilihan artikel, dawuh, dan agenda lewat email. Edisi pertama sedang disiapkan redaksi.</p>
+              <SubscribeForm source="artikel" />
             </section>
           </aside>
         </div>

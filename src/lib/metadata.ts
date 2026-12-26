@@ -1,15 +1,9 @@
 import type { Metadata } from 'next'
 
-import { siteDescription, siteName } from '@/lib/site'
+import { getSiteSettings } from '@/lib/settings'
+import { siteName } from '@/lib/site'
 
 export const RSS_PATH = '/rss.xml'
-
-const DEFAULT_IMAGE = {
-  alt: 'guskikin.id, khazanah pemikiran dan dakwah K.H. Abdul Hakim Mahfudz',
-  height: 630,
-  url: '/images/og-default.png',
-  width: 1200,
-}
 
 type PageMetadata = {
   article?: { authors?: string[]; modifiedTime?: string; publishedTime?: string }
@@ -28,7 +22,7 @@ const FILTER_PARAMS = ['jenis', 'kategori', 'q', 'tahun', 'topik', 'urut', 'wila
 
 const firstValue = (value?: string | string[]) => (Array.isArray(value) ? value[0] : value)?.trim()
 
-export const createPageMetadata = ({
+export const createPageMetadata = async ({
   absoluteTitle,
   article,
   description,
@@ -36,9 +30,10 @@ export const createPageMetadata = ({
   noIndex = false,
   path,
   title,
-}: PageMetadata): Metadata => {
-  const summary = description?.trim() || siteDescription
-  const images = [image ? { alt: title, url: image } : DEFAULT_IMAGE]
+}: PageMetadata): Promise<Metadata> => {
+  const settings = await getSiteSettings()
+  const summary = description?.trim() || settings.description
+  const images = [image ? { alt: title, url: image } : settings.shareImage]
   // Next.js replaces nested fields instead of merging them, so every page sets the full object.
   const openGraph = {
     description: summary,

@@ -1,12 +1,13 @@
 'use client'
 
 import { LoaderCircle } from 'lucide-react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
 
+import { useHydratedReducedMotion } from '@/components/motion/useHydratedReducedMotion'
 import { cn } from '@/lib/utils'
 
 const SkeletonBlock = ({ className }: { className?: string }) => {
-  const prefersReducedMotion = useReducedMotion()
+  const prefersReducedMotion = useHydratedReducedMotion()
 
   return (
     <div className={cn('relative overflow-hidden rounded-lg bg-primary/[0.08]', className)}>
@@ -24,7 +25,7 @@ const SkeletonBlock = ({ className }: { className?: string }) => {
 }
 
 export function PageLoadingSkeleton() {
-  const prefersReducedMotion = useReducedMotion()
+  const prefersReducedMotion = useHydratedReducedMotion()
 
   return (
     <div aria-busy="true" aria-live="polite" className="min-h-[70vh] bg-cream-bg" role="status">

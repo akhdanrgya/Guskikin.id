@@ -1,6 +1,8 @@
 import type { CollectionConfig } from 'payload'
 
 import { draftContentAccess, preventContributorPublish } from '@/access/roles'
+import { publishedAtField, setPublicationDate } from '@/fields/published-at'
+import { slugField } from '@/fields/slug'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -16,7 +18,7 @@ export const Posts: CollectionConfig = {
   },
   access: draftContentAccess,
   hooks: {
-    beforeChange: [preventContributorPublish],
+    beforeChange: [preventContributorPublish, setPublicationDate],
   },
   fields: [
     {
@@ -24,15 +26,7 @@ export const Posts: CollectionConfig = {
       type: 'text',
       required: true,
     },
-    {
-      name: 'slug',
-      type: 'text',
-      required: true,
-      unique: true,
-      admin: {
-        position: 'sidebar',
-      },
-    },
+    slugField(),
     {
       name: 'excerpt',
       type: 'textarea',
@@ -73,17 +67,12 @@ export const Posts: CollectionConfig = {
         position: 'sidebar',
       },
     },
-    {
-      name: 'publishedAt',
-      type: 'date',
-      admin: {
-        position: 'sidebar',
-      },
-    },
+    publishedAtField(),
     {
       name: 'readingTime',
       type: 'number',
       admin: {
+        description: 'Dalam menit. Kosongkan agar dihitung dari panjang tulisan.',
         position: 'sidebar',
       },
     },

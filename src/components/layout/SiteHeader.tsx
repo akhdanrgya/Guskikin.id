@@ -7,6 +7,8 @@ import { useEffect, useState } from 'react'
 import { Menu, Search, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
 
+import type { SiteLink } from '@/lib/links'
+
 const HIJRI_MONTHS = [
   'Muharam',
   'Safar',
@@ -65,16 +67,6 @@ const HeaderDate = ({ initialNow }: { initialNow: string }) => {
   )
 }
 
-const NAV_ITEMS = [
-  { href: '/', label: 'Beranda' },
-  { href: '/dawuh', label: 'Dawuh & Khazanah' },
-  { href: '/agenda', label: 'Safari Dakwah' },
-  { href: '/artikel', label: 'Artikel' },
-  { href: '/berita', label: 'Berita' },
-  { href: '/media', label: 'Galeri Multimedia' },
-  { href: '/tentang', label: 'Tentang Redaksi' },
-]
-
 type SiteHeaderProps = {
   initialNow: string
   isLatestLoading?: boolean
@@ -82,9 +74,10 @@ type SiteHeaderProps = {
     slug: string
     title: string
   } | null
+  navigation: SiteLink[]
 }
 
-export const SiteHeader = ({ initialNow, isLatestLoading = false, latestNews }: SiteHeaderProps) => {
+export const SiteHeader = ({ initialNow, isLatestLoading = false, latestNews, navigation }: SiteHeaderProps) => {
   const pathname = usePathname()
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [isSearchOpen, setSearchOpen] = useState(false)
@@ -184,8 +177,8 @@ export const SiteHeader = ({ initialNow, isLatestLoading = false, latestNews }: 
           </Link>
 
           <nav className="ml-space-md hidden items-center gap-space-md xl:flex">
-            {NAV_ITEMS.map((item) => (
-              <Link href={item.href} className={navClass(item.href)} key={item.href}>
+            {navigation.map((item) => (
+              <Link href={item.href} className={navClass(item.href)} key={`${item.href} ${item.label}`}>
                 {item.label}
               </Link>
             ))}
@@ -228,11 +221,11 @@ export const SiteHeader = ({ initialNow, isLatestLoading = false, latestNews }: 
           >
             <nav aria-label="Navigasi mobile" className="mx-auto max-w-container-max px-gutter-mobile py-4 sm:px-gutter-tablet">
               <div className="grid gap-1">
-                {NAV_ITEMS.map((item, index) => {
+                {navigation.map((item, index) => {
                   const active = pathname === item.href || (item.href !== '/' && pathname.startsWith(`${item.href}/`))
 
                   return (
-                    <motion.div animate={{ opacity: 1, x: 0 }} initial={{ opacity: 0, x: -12 }} key={item.href} transition={{ delay: index * 0.035 }}>
+                    <motion.div animate={{ opacity: 1, x: 0 }} initial={{ opacity: 0, x: -12 }} key={`${item.href} ${item.label}`} transition={{ delay: index * 0.035 }}>
                       <Link
                         aria-current={active ? 'page' : undefined}
                         className={`block rounded-xl px-4 py-3 font-label-md text-label-md font-bold transition-colors ${active ? 'bg-primary text-white' : 'text-on-surface hover:bg-surface-container-low'}`}
@@ -282,7 +275,7 @@ export const SiteHeader = ({ initialNow, isLatestLoading = false, latestNews }: 
               <label className="flex min-h-14 items-center gap-3 rounded-xl border border-border bg-surface-muted px-4 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/10">
                 <Search aria-hidden="true" className="size-5 shrink-0 text-primary" />
                 <span className="sr-only">Kata kunci pencarian</span>
-                <input autoFocus className="w-full bg-transparent font-body-md text-body-md text-on-surface outline-none placeholder:text-text-body/65" minLength={2} name="q" placeholder="Artikel, berita, dawuh, agenda, atau media..." required type="search" />
+                <input autoFocus className="w-full bg-transparent font-body-md text-body-md text-on-surface outline-none placeholder:text-text-body/65" minLength={2} name="q" placeholder="Judul, topik, atau isi tulisan..." required type="search" />
               </label>
               <div className="mt-4 flex flex-col-reverse items-stretch justify-between gap-3 sm:flex-row sm:items-center">
                 <p className="font-caption text-caption text-text-body">Tekan Esc untuk menutup</p>

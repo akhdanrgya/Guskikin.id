@@ -3,6 +3,7 @@ import { getPayload, type Where } from 'payload'
 import { cache } from 'react'
 
 import { getActiveEvents } from '@/lib/events'
+import { decodeSlug } from '@/lib/slug'
 import type { Category, Dawuh, Event, Media } from '@/payload-types'
 
 export const DAWUH_PAGE_SIZE = 6
@@ -15,6 +16,7 @@ export type DawuhArchive = {
   page: number
   records: Dawuh[]
   topics: DawuhTopic[]
+  totalAvailable: number
   totalDocs: number
   totalPages: number
   upcomingEvents: Event[]
@@ -92,7 +94,8 @@ export const getDawuhArchive = async ({
     const hasActiveFilter = Boolean(query?.trim() || selectedTopic)
     let featured: Dawuh | null = null
 
-    if (normalizedPage === 1 && !hasActiveFilter) {
+    // The highlight is left out of every page, not only the first, so later pages do not shift.
+    if (!hasActiveFilter) {
       const featuredResult = await payload.find({
         collection: 'dawuh',
         depth: 2,
@@ -105,7 +108,7 @@ export const getDawuhArchive = async ({
       if (featured) filters.push({ id: { not_equals: featured.id } })
     }
 
-    const [recordsResult, upcomingEvents] = await Promise.all([
+    const [recordsResult, upcomingEvents, available] = await Promise.all([
       payload.find({
         collection: 'dawuh',
         depth: 2,
@@ -116,14 +119,16 @@ export const getDawuhArchive = async ({
         where: filters.length ? { and: filters } : undefined,
       }),
       getActiveEvents(payload, 2),
+      payload.count({ collection: 'dawuh', overrideAccess: false }),
     ])
 
     return {
       error: false,
-      featured,
+      featured: normalizedPage === 1 ? featured : null,
       page: recordsResult.page ?? normalizedPage,
       records: recordsResult.docs,
       topics,
+      totalAvailable: available.totalDocs,
       totalDocs: recordsResult.totalDocs,
       totalPages: recordsResult.totalPages,
       upcomingEvents,
@@ -136,6 +141,7 @@ export const getDawuhArchive = async ({
       page: 1,
       records: [],
       topics: [],
+      totalAvailable: 0,
       totalDocs: 0,
       totalPages: 0,
       upcomingEvents: [],
@@ -152,7 +158,7 @@ export const getDawuhBySlug = cache(async (slug: string) => {
     limit: 1,
     overrideAccess: false,
     pagination: false,
-    where: { slug: { equals: slug } },
+    where: { slug: { equals: decodeSlug(slug) } },
   })
   return result.docs[0] ?? null
 })

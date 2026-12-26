@@ -138,6 +138,12 @@ export default async function KhazanahPage({ searchParams }: { searchParams: Sea
           <p className="mt-4 max-w-3xl font-body-lg text-body-lg leading-8 text-text-body">
             Naskah khotbah, transkrip pengajian, esai, kajian, dan dokumen keilmuan dalam satu pustaka.
           </p>
+          <Link
+            className="mt-4 inline-flex items-center gap-2 font-label-md text-label-md font-bold text-primary underline-offset-4 hover:underline"
+            href="/khazanah/sanad"
+          >
+            Lihat sanad keilmuan <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
 
           <form
             action="/khazanah"

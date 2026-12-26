@@ -2,11 +2,18 @@ import type { MetadataRoute } from 'next'
 
 import { getContentPath } from '@/lib/metadata'
 import { absoluteURL } from '@/lib/site'
-import { getSitemapSections } from '@/lib/syndication'
+import { getSitemapExtras, getSitemapSections } from '@/lib/syndication'
 
 export const dynamic = 'force-dynamic'
 
-const staticPages = ['/tentang', '/kontak', '/pedoman-media', '/kebijakan-privasi']
+const staticPages = [
+  '/agenda/kalender',
+  '/khazanah/sanad',
+  '/tentang',
+  '/kontak',
+  '/pedoman-media',
+  '/kebijakan-privasi',
+]
 
 const latestUpdate = (records: { updatedAt: string }[]) =>
   records.reduce<string | undefined>(
@@ -17,7 +24,7 @@ const latestUpdate = (records: { updatedAt: string }[]) =>
 // A database error is not caught on purpose: crawlers keep the previous sitemap when they
 // receive a 500, but would drop pages that are missing from a successful response.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const sections = await getSitemapSections()
+  const [sections, extras] = await Promise.all([getSitemapSections(), getSitemapExtras()])
 
   return [
     { lastModified: latestUpdate(sections.flatMap(({ records }) => records)), url: absoluteURL('/') },
@@ -28,6 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: absoluteURL(getContentPath(path, record.slug)),
       })),
     ]),
+    ...extras.map(({ path, updatedAt }) => ({ lastModified: updatedAt, url: absoluteURL(path) })),
     ...staticPages.map((path) => ({ url: absoluteURL(path) })),
   ]
 }

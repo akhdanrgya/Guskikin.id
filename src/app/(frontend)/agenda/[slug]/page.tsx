@@ -4,6 +4,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { YouTubeEmbed } from '@/components/media/YouTubeEmbed'
+import { JsonLd } from '@/components/shared/JsonLd'
 import { ShareActions } from '@/components/shared/ShareActions'
 import { RelatedContentSection } from '@/components/shared/RelatedContentSection'
 import { getEventStatus } from '@/lib/event-status'
@@ -21,6 +23,9 @@ import {
   isEventMedia,
 } from '@/lib/events'
 import { createPageMetadata, getContentPath } from '@/lib/metadata'
+import { absoluteURL } from '@/lib/site'
+import { createBreadcrumbData } from '@/lib/structured-data'
+import { getYouTubeId } from '@/lib/youtube'
 
 export const dynamic = 'force-dynamic'
 
@@ -33,7 +38,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return createPageMetadata({
     description: event.description,
-    image: getEventImageURL(event.poster),
+    image: getEventImageURL(event.poster) || getContentPath('og/agenda', event.slug),
     path: getContentPath('agenda', event.slug),
     title: event.title,
   })
@@ -52,6 +57,7 @@ export default async function AgendaDetailPage({ params }: PageProps) {
   const isCompleted = status === 'completed'
   const mapURL = getMapURL(event)
   const imageURL = getEventImageURL(event.poster)
+  const youtubeId = getYouTubeId(event.youtubeVideoId) ?? getYouTubeId(event.livestreamUrl)
   const media = isEventMedia(event.poster) ? event.poster : null
   const relatedEvents = await getRelatedEvents(event)
   const location = [event.venue, event.address, event.city].filter(Boolean).join(', ')
@@ -61,16 +67,23 @@ export default async function AgendaDetailPage({ params }: PageProps) {
     description: event.description || undefined,
     endDate: event.endDate || undefined,
     eventStatus: 'https://schema.org/EventScheduled',
-    image: imageURL || undefined,
+    image: imageURL ? absoluteURL(imageURL) : undefined,
     location: location ? { '@type': 'Place', address: event.address || event.city, name: event.venue || event.city } : undefined,
     name: event.title,
     organizer: event.organizer ? { '@type': 'Organization', name: event.organizer } : undefined,
     startDate: event.startDate,
+    url: absoluteURL(getContentPath('agenda', event.slug)),
   }
 
   return (
     <article className="bg-cream-bg">
-      <script dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} type="application/ld+json" />
+      <JsonLd data={structuredData} />
+      <JsonLd
+        data={createBreadcrumbData([
+          { name: 'Agenda', path: '/agenda' },
+          { name: event.title, path: getContentPath('agenda', event.slug) },
+        ])}
+      />
       <header className="border-b border-border bg-white"><div className="mx-auto max-w-5xl px-gutter-mobile py-10 sm:px-gutter-tablet lg:px-gutter-desktop lg:py-14"><nav className="flex flex-wrap items-center gap-2 font-label-sm text-label-sm text-text-body" aria-label="Breadcrumb"><Link className="hover:text-primary" href="/">Beranda</Link><span aria-hidden="true">/</span><Link className="hover:text-primary" href="/agenda">Safari Dakwah</Link><span aria-hidden="true">/</span><span className="font-bold text-primary">{getEventTypeLabel(event.eventType)}</span></nav></div></header>
 
       <div className="mx-auto max-w-5xl px-gutter-mobile py-10 sm:px-gutter-tablet lg:px-gutter-desktop lg:py-14">
@@ -93,6 +106,15 @@ export default async function AgendaDetailPage({ params }: PageProps) {
             <div className="mt-7 flex flex-wrap gap-3">{!isCompleted && status !== 'routine' ? <Action href={getCalendarURL(event)} primary><CalendarDays aria-hidden="true" className="size-4" /> Simpan ke kalender</Action> : null}{mapURL ? <Action href={mapURL}><Map aria-hidden="true" className="size-4 text-secondary" /> Buka Google Maps</Action> : null}{event.registrationUrl && !isCompleted ? <Action href={event.registrationUrl}><UsersRound aria-hidden="true" className="size-4" /> Daftar acara</Action> : null}{event.livestreamUrl ? <Action href={event.livestreamUrl} primary><Radio aria-hidden="true" className="size-4" /> {isCompleted ? 'Tonton rekaman' : 'Tonton siaran'}</Action> : null}</div>
           </div>
         </section>
+
+        {youtubeId ? (
+          <section aria-labelledby="broadcast-title" className="mt-6 overflow-hidden rounded-2xl border border-border bg-white">
+            <h2 className="p-5 font-editorial text-headline-sm font-bold text-primary" id="broadcast-title">
+              {isCompleted ? 'Rekaman acara' : 'Siaran acara'}
+            </h2>
+            <YouTubeEmbed id={youtubeId} title={event.title} />
+          </section>
+        ) : null}
 
         <div className="mt-6">
           <ShareActions excerpt={event.description} path={`/agenda/${event.slug}`} title={event.title} />

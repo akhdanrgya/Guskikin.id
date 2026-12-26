@@ -8,6 +8,7 @@ import {
   startOfJakartaDay,
   type EventStatus,
 } from '@/lib/event-status'
+import { decodeSlug } from '@/lib/slug'
 import type { Event, Media } from '@/payload-types'
 
 export const EVENT_PAGE_SIZE = 6
@@ -276,7 +277,7 @@ export const getEventBySlug = cache(async (slug: string) => {
     limit: 1,
     overrideAccess: false,
     pagination: false,
-    where: { slug: { equals: slug } },
+    where: { slug: { equals: decodeSlug(slug) } },
   })
   return result.docs[0] ?? null
 })

@@ -1,39 +1,49 @@
 import Link from 'next/link'
 
-export const SiteFooter = () => {
+import type { SiteLink } from '@/lib/links'
+import { getFooterLinks } from '@/lib/settings'
+
+const exploreLinks: SiteLink[] = [
+  { href: '/agenda', label: 'Safari Dakwah' },
+  { href: '/media', label: 'Video & Audio' },
+  { href: '/komunitas', label: 'Komunitas' },
+]
+
+const LinkColumn = ({ links, title }: { links: SiteLink[]; title: string }) => (
+  <div className="flex flex-col gap-space-sm lg:col-span-2">
+    <span className="font-headline-sm text-headline-sm font-bold text-primary">{title}</span>
+    <div className="flex flex-col gap-space-xs font-body-sm text-body-sm text-text-body">
+      {links.map(({ href, label }) => (
+        <Link className="transition-colors hover:text-primary" href={href} key={`${href} ${label}`}>
+          {label}
+        </Link>
+      ))}
+    </div>
+  </div>
+)
+
+export const SiteFooter = async () => {
+  const { institutions, sections } = await getFooterLinks()
+  // Twelve columns: the outer blocks give up one each when the institution links are filled in.
+  const outerColumn = institutions.length ? 'lg:col-span-3' : 'lg:col-span-4'
   const currentYear = new Date().getFullYear()
 
   return (
     <footer className="w-full border-t border-border bg-surface-container-lowest">
       <div className="mx-auto max-w-container-max px-gutter-mobile py-space-3xl sm:px-gutter-tablet lg:px-gutter-desktop">
         <div className="grid grid-cols-1 gap-space-2xl md:grid-cols-2 lg:grid-cols-12">
-          <div className="flex flex-col gap-space-md lg:col-span-4">
+          <div className={`flex flex-col gap-space-md ${outerColumn}`}>
             <span className="font-headline-md text-headline-md font-bold text-primary">guskikin.id</span>
             <p className="max-w-sm font-body-md text-body-md leading-7 text-text-body">
               Portal khazanah pemikiran, gagasan kebangsaan, dan rekam jejak dakwah K.H. Abdul Hakim Mahfudz.
             </p>
           </div>
 
-          <div className="flex flex-col gap-space-sm lg:col-span-2">
-            <span className="font-headline-sm text-headline-sm font-bold text-primary">Rubrik Khazanah</span>
-            <div className="flex flex-col gap-space-xs font-body-sm text-body-sm text-text-body">
-              <Link href="/dawuh" className="transition-colors hover:text-primary">Dawuh &amp; Tausiyah</Link>
-              <Link href="/artikel" className="transition-colors hover:text-primary">Artikel &amp; Opini</Link>
-              <Link href="/berita" className="transition-colors hover:text-primary">Berita Terkini</Link>
-              <Link href="/khazanah" className="transition-colors hover:text-primary">Arsip Keilmuan</Link>
-            </div>
-          </div>
+          <LinkColumn links={sections} title="Rubrik Khazanah" />
+          <LinkColumn links={exploreLinks} title="Jelajahi" />
+          {institutions.length ? <LinkColumn links={institutions} title="Tautan Lembaga" /> : null}
 
-          <div className="flex flex-col gap-space-sm lg:col-span-2">
-            <span className="font-headline-sm text-headline-sm font-bold text-primary">Jelajahi</span>
-            <div className="flex flex-col gap-space-xs font-body-sm text-body-sm text-text-body">
-              <Link href="/agenda" className="transition-colors hover:text-primary">Safari Dakwah</Link>
-              <Link href="/media" className="transition-colors hover:text-primary">Video &amp; Audio</Link>
-              <Link href="/komunitas" className="transition-colors hover:text-primary">Komunitas</Link>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-space-md lg:col-span-4">
+          <div className={`flex flex-col gap-space-md ${outerColumn}`}>
             <div className="rounded-lg bg-cream-bg p-space-lg">
               <span className="mb-space-xs block font-headline-sm text-headline-sm font-bold text-primary">Identitas Editorial</span>
               <p className="font-body-sm text-body-sm leading-6 text-text-body">

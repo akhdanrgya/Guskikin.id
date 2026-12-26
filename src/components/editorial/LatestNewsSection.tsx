@@ -5,6 +5,7 @@ import { AuthorProfile } from '@/components/authors/AuthorProfile'
 import { HomepageSectionEmptyState } from '@/components/shared/HomepageSectionEmptyState'
 import { SectionHeading } from '@/components/shared/SectionHeading'
 import { getNewsAuthors, getNewsCategory } from '@/lib/news'
+import { getReadingTime } from '@/lib/reading-time'
 import type { News } from '@/payload-types'
 
 export function LatestNewsSection({ stories }: { stories: News[] }) {
@@ -21,12 +22,12 @@ export function LatestNewsSection({ stories }: { stories: News[] }) {
   }
 
   const [featuredStory, ...compactStories] = stories
-  const categories = [
-    'Terbaru',
-    ...Array.from(
-      new Set(stories.map((story) => getNewsCategory(story)?.title).filter(Boolean)),
-    ),
-  ]
+  const categories = new Map(
+    stories.flatMap((story) => {
+      const category = getNewsCategory(story)
+      return category ? [[category.slug, category.title] as const] : []
+    }),
+  )
 
   return (
     <section aria-labelledby="latest-news-title" className="bg-surface-container-lowest py-space-3xl">
@@ -41,20 +42,19 @@ export function LatestNewsSection({ stories }: { stories: News[] }) {
           icon={Newspaper}
         />
 
-        <div className="mb-space-lg flex gap-space-xs overflow-x-auto pb-space-xs" aria-label="Kategori berita">
-          {categories.map((category, index) => (
-            <span
-              key={category}
-              className={`shrink-0 rounded-full border px-space-md py-space-xs font-label-sm text-label-sm font-bold ${
-                index === 0
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border bg-cream-bg text-text-body'
-              }`}
-            >
-              {category}
-            </span>
-          ))}
-        </div>
+        {categories.size ? (
+          <nav aria-label="Kategori berita" className="mb-space-lg flex gap-space-xs overflow-x-auto pb-space-xs">
+            {[...categories].map(([slug, title]) => (
+              <Link
+                className="shrink-0 rounded-full border border-border bg-cream-bg px-space-md py-space-xs font-label-sm text-label-sm font-bold text-text-body transition-colors hover:border-primary/30 hover:text-primary"
+                href={`/berita?kategori=${encodeURIComponent(slug)}`}
+                key={slug}
+              >
+                {title}
+              </Link>
+            ))}
+          </nav>
+        ) : null}
 
         <div className="grid gap-space-xl lg:grid-cols-12">
           <article
@@ -87,7 +87,7 @@ export function LatestNewsSection({ stories }: { stories: News[] }) {
               </div>
               <span className="mt-space-xl inline-flex items-center gap-space-xs font-label-sm text-label-sm text-white/65">
                 <Clock3 className="size-4" aria-hidden="true" />
-                {featuredStory.readingTime || 5} menit baca
+                {getReadingTime(featuredStory)} menit baca
               </span>
             </div>
           </article>
@@ -95,7 +95,7 @@ export function LatestNewsSection({ stories }: { stories: News[] }) {
           {compactStories.length ? (
             <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-cream-bg lg:col-span-7">
             {compactStories.map((story, index) => (
-              <article key={story.title} className="group grid gap-space-md p-space-lg sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:p-space-xl">
+              <article key={story.id} className="group grid gap-space-md p-space-lg sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:p-space-xl">
                 <span className="font-headline-md text-headline-md font-bold text-secondary/35 group-hover:text-secondary" aria-hidden="true">
                   {String(index + 2).padStart(2, '0')}
                 </span>
@@ -113,7 +113,7 @@ export function LatestNewsSection({ stories }: { stories: News[] }) {
                 </div>
                 <span className="inline-flex items-center gap-1 self-start font-label-sm text-label-sm text-text-body sm:justify-self-end">
                   <Clock3 className="size-3.5" aria-hidden="true" />
-                  {story.readingTime || 5} menit baca
+                  {getReadingTime(story)} menit baca
                 </span>
               </article>
             ))}

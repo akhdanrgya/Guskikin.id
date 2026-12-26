@@ -16,6 +16,12 @@ export const siteTitle = 'guskikin.id — Khazanah Pemikiran & Dakwah'
 export const siteDescription =
   'Portal resmi khazanah pemikiran, gagasan kebangsaan, dan rekam jejak dakwah K.H. Abdul Hakim Mahfudz.'
 
+const analyticsID = process.env.NEXT_PUBLIC_GA_ID?.trim() ?? ''
+export const googleAnalyticsID = /^G-[A-Z0-9]+$/.test(analyticsID) ? analyticsID : null
+
+/** Decorative pattern for content without a picture. */
+export const FALLBACK_IMAGE = '/images/cadangan.webp'
+
 export const absoluteURL = (path: string) => new URL(path, siteURL).toString()
 
 export const siteContact = {
@@ -26,3 +32,23 @@ export const siteContact = {
     url: 'https://wa.me/6285195531926',
   },
 } as const
+
+/** First segments that belong to fixed routes, so a page from the admin panel cannot use them. */
+export const reservedPageSlugs = [
+  'admin',
+  'agenda',
+  'api',
+  'artikel',
+  'berita',
+  'cari',
+  'dawuh',
+  'kebijakan-privasi',
+  'khazanah',
+  'komunitas',
+  'kontak',
+  'media',
+  'pedoman-media',
+  'penulis',
+  'tag',
+  'tentang',
+] as const

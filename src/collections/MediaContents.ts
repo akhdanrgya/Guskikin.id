@@ -1,28 +1,25 @@
 import type { CollectionConfig } from 'payload'
 
-import { contentAccess } from '@/access/roles'
+import { scheduledContentAccess } from '@/access/roles'
+import { publishedAtField, setPublicationDate } from '@/fields/published-at'
+import { slugField } from '@/fields/slug'
 
 export const MediaContents: CollectionConfig = {
   slug: 'media-contents',
   admin: {
     useAsTitle: 'title',
   },
-  access: contentAccess,
+  access: scheduledContentAccess,
+  hooks: {
+    beforeChange: [setPublicationDate],
+  },
   fields: [
     {
       name: 'title',
       type: 'text',
       required: true,
     },
-    {
-      name: 'slug',
-      type: 'text',
-      required: true,
-      unique: true,
-      admin: {
-        position: 'sidebar',
-      },
-    },
+    slugField(),
     {
       name: 'type',
       type: 'select',
@@ -57,10 +54,27 @@ export const MediaContents: CollectionConfig = {
     {
       name: 'youtubeId',
       type: 'text',
+      admin: {
+        description: 'ID video atau tautan YouTube lengkap.',
+      },
+    },
+    {
+      name: 'audioFile',
+      type: 'upload',
+      relationTo: 'files',
+      filterOptions: { mimeType: { contains: 'audio' } },
+      label: { en: 'Audio File', id: 'Berkas Audio' },
+      admin: {
+        condition: (_, siblingData) => ['audio', 'podcast'].includes(siblingData?.type),
+        description: 'Unggah rekaman di sini, atau isi tautannya di kolom berikutnya.',
+      },
     },
     {
       name: 'audioUrl',
       type: 'text',
+      admin: {
+        description: 'Tautan langsung ke berkas audio di tempat lain. Diabaikan jika berkas audio diunggah.',
+      },
     },
     {
       name: 'videoUrl',
@@ -77,6 +91,13 @@ export const MediaContents: CollectionConfig = {
       name: 'downloadableFile',
       type: 'upload',
       relationTo: 'media',
+      label: { en: 'Downloadable Image', id: 'Gambar Unduhan' },
+    },
+    {
+      name: 'downloadableDocument',
+      type: 'upload',
+      relationTo: 'files',
+      label: { en: 'Downloadable File', id: 'Berkas Unduhan (audio atau PDF)' },
     },
     {
       name: 'galleryItems',
@@ -149,12 +170,6 @@ export const MediaContents: CollectionConfig = {
         position: 'sidebar',
       },
     },
-    {
-      name: 'publishedAt',
-      type: 'date',
-      admin: {
-        position: 'sidebar',
-      },
-    },
+    publishedAtField(),
   ],
 }

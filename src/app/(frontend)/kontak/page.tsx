@@ -6,7 +6,7 @@ import { StaticPage } from '@/components/shared/StaticPage'
 import { createPageMetadata } from '@/lib/metadata'
 import { siteContact } from '@/lib/site'
 
-export const metadata: Metadata = createPageMetadata({
+export const generateMetadata = (): Promise<Metadata> => createPageMetadata({
   description: 'Hubungi redaksi guskikin.id melalui email atau WhatsApp.',
   path: '/kontak',
   title: 'Kontak Redaksi',

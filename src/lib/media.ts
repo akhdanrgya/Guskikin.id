@@ -2,7 +2,10 @@ import config from '@payload-config'
 import { getPayload, type Where } from 'payload'
 import { cache } from 'react'
 
-import type { Media, MediaContent, Tag } from '@/payload-types'
+import { getContentPath } from '@/lib/metadata'
+import { decodeSlug } from '@/lib/slug'
+import { getYouTubeId } from '@/lib/youtube'
+import type { File as StoredFile, Media, MediaContent, Tag } from '@/payload-types'
 
 export const MEDIA_PAGE_SIZE = 9
 export type MediaType = 'all' | MediaContent['type']
@@ -37,12 +40,37 @@ export const getMediaTypeLabel = (type: MediaContent['type']) => ({
 }[type])
 
 export const getMediaPrimaryURL = (record: MediaContent) => {
-  if (record.externalUrl) return record.externalUrl
-  if (record.videoUrl) return record.videoUrl
-  if (record.audioUrl) return record.audioUrl
-  if (record.youtubeId) return `https://www.youtube.com/watch?v=${encodeURIComponent(record.youtubeId)}`
-  return null
+  const youtubeId = getYouTubeId(record.youtubeId)
+  return (
+    record.externalUrl ||
+    record.videoUrl ||
+    (youtubeId ? `https://www.youtube.com/watch?v=${youtubeId}` : null)
+  )
 }
+
+const isStoredFile = (value: MediaContent['audioFile']): value is StoredFile =>
+  Boolean(value && typeof value === 'object')
+
+/** Recording played by the site's own player. An uploaded file wins over a typed link. */
+export const getMediaAudioTrack = (record: MediaContent) => {
+  if (record.type !== 'audio' && record.type !== 'podcast') return null
+  const src = (isStoredFile(record.audioFile) && record.audioFile.url) || record.audioUrl
+  if (!src) return null
+  return {
+    href: getContentPath('media', record.slug),
+    src,
+    subtitle: record.speaker || record.series || getMediaTypeLabel(record.type),
+    title: record.title,
+  }
+}
+
+export const getMediaDownload = (record: MediaContent) => {
+  const file = isStoredFile(record.downloadableDocument) ? record.downloadableDocument : record.downloadableFile
+  return file && typeof file === 'object' && file.url ? { size: file.filesize ?? null, url: file.url } : null
+}
+
+export const getMediaTags = (record: MediaContent) =>
+  record.tags?.filter((tag): tag is Tag => typeof tag === 'object') ?? []
 
 export const formatMediaDate = (date?: string | null) => {
   if (!date) return null
@@ -96,7 +124,6 @@ export const getMediaArchive = async ({
         })
       }
       featured = featuredResult.docs[0] ?? null
-      if (featured) filters.push({ id: { not_equals: featured.id } })
     }
 
     const [recordsResult, videosResult, galleriesResult, audioResult] = await Promise.all([
@@ -106,7 +133,7 @@ export const getMediaArchive = async ({
         where: filters.length ? { and: filters } : undefined,
       }),
       payload.find({
-        collection: 'media-contents', depth: 2, limit: 3, overrideAccess: false,
+        collection: 'media-contents', depth: 2, limit: 4, overrideAccess: false,
         pagination: false, sort: '-publishedAt', where: { type: { in: ['video', 'podcast'] } },
       }),
       payload.find({
@@ -123,7 +150,7 @@ export const getMediaArchive = async ({
       audio: audioResult.docs, error: false, featured, galleries: galleriesResult.docs,
       page: recordsResult.page ?? normalizedPage, records: recordsResult.docs, tags: tagsResult.docs,
       totalDocs: recordsResult.totalDocs, totalPages: recordsResult.totalPages,
-      typeCounts, videos: videosResult.docs.filter((record) => record.id !== featured?.id),
+      typeCounts, videos: videosResult.docs.filter((record) => record.id !== featured?.id).slice(0, 3),
     }
   } catch (error) {
     console.error('Unable to load media archive', error)
@@ -140,7 +167,7 @@ export const getMediaBySlug = cache(async (slug: string) => {
   const payload = await getPayload({ config })
   const result = await payload.find({
     collection: 'media-contents', depth: 2, limit: 1, overrideAccess: false,
-    pagination: false, where: { slug: { equals: slug } },
+    pagination: false, where: { slug: { equals: decodeSlug(slug) } },
   })
   return result.docs[0] ?? null
 })

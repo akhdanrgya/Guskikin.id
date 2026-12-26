@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { contentAccess } from '@/access/roles'
+import { slugField } from '@/fields/slug'
 
 export const CommunityPosts: CollectionConfig = {
   slug: 'community-posts',
@@ -14,15 +15,7 @@ export const CommunityPosts: CollectionConfig = {
       type: 'text',
       required: true,
     },
-    {
-      name: 'slug',
-      type: 'text',
-      required: true,
-      unique: true,
-      admin: {
-        position: 'sidebar',
-      },
-    },
+    slugField(),
     {
       name: 'type',
       type: 'select',

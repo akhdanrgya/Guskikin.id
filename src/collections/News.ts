@@ -2,6 +2,8 @@ import type { CollectionConfig } from 'payload'
 import { revalidatePath } from 'next/cache'
 
 import { draftContentAccess, preventContributorPublish } from '@/access/roles'
+import { publishedAtField, setPublicationDate } from '@/fields/published-at'
+import { slugField } from '@/fields/slug'
 
 const revalidateNewsPages = (slug?: string | null) => {
   revalidatePath('/berita')
@@ -25,7 +27,7 @@ export const News: CollectionConfig = {
   },
   access: draftContentAccess,
   hooks: {
-    beforeChange: [preventContributorPublish],
+    beforeChange: [preventContributorPublish, setPublicationDate],
     afterChange: [
       ({ doc, previousDoc }) => {
         // A draft may be published after its public URL was already cached as
@@ -47,16 +49,7 @@ export const News: CollectionConfig = {
       label: { en: 'Title', id: 'Judul' },
       required: true,
     },
-    {
-      name: 'slug',
-      type: 'text',
-      label: 'Slug',
-      required: true,
-      unique: true,
-      admin: {
-        position: 'sidebar',
-      },
-    },
+    slugField(),
     {
       name: 'excerpt',
       type: 'textarea',
@@ -94,18 +87,22 @@ export const News: CollectionConfig = {
       },
     },
     {
-      name: 'publishedAt',
-      type: 'date',
-      label: { en: 'Published At', id: 'Tanggal Terbit' },
+      name: 'tags',
+      type: 'relationship',
+      label: { en: 'Tags', id: 'Tag' },
+      relationTo: 'tags',
+      hasMany: true,
       admin: {
         position: 'sidebar',
       },
     },
+    publishedAtField({ en: 'Published At', id: 'Tanggal Terbit' }),
     {
       name: 'readingTime',
       type: 'number',
       label: { en: 'Reading Time (minutes)', id: 'Waktu Baca (menit)' },
       admin: {
+        description: 'Dalam menit. Kosongkan agar dihitung dari panjang tulisan.',
         position: 'sidebar',
       },
     },

@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { isEditor } from '@/access/roles'
+import { validateLink } from '@/lib/links'
 
 export const Header: GlobalConfig = {
   slug: 'header',
@@ -12,6 +13,10 @@ export const Header: GlobalConfig = {
     {
       name: 'navItems',
       type: 'array',
+      label: { en: 'Navigation', id: 'Menu Utama' },
+      admin: {
+        description: 'Menggantikan menu bawaan di bagian atas situs. Kosongkan untuk memakai menu bawaan.',
+      },
       fields: [
         {
           name: 'link',
@@ -34,6 +39,7 @@ export const Header: GlobalConfig = {
             {
               name: 'url',
               type: 'text',
+              validate: validateLink,
               admin: {
                 condition: (_, siblingData) => siblingData?.type === 'custom',
               },

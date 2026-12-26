@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    files: File;
     posts: Post;
     news: News;
     categories: Category;
@@ -81,6 +82,7 @@ export interface Config {
     scholars: Scholar;
     'community-posts': CommunityPost;
     pages: Page;
+    subscribers: Subscriber;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -90,6 +92,7 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    files: FilesSelect<false> | FilesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     news: NewsSelect<false> | NewsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
@@ -102,6 +105,7 @@ export interface Config {
     scholars: ScholarsSelect<false> | ScholarsSelect<true>;
     'community-posts': CommunityPostsSelect<false> | CommunityPostsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
+    subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -233,11 +237,33 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "files".
+ */
+export interface File {
+  id: number;
+  title: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts".
  */
 export interface Post {
   id: number;
   title: string;
+  /**
+   * Bagian akhir alamat halaman. Kosongkan agar dibuat otomatis.
+   */
   slug: string;
   excerpt?: string | null;
   content: {
@@ -259,7 +285,13 @@ export interface Post {
   category?: (number | null) | Category;
   tags?: (number | Tag)[] | null;
   authors?: (number | Author)[] | null;
+  /**
+   * Terisi otomatis saat diterbitkan. Isi dengan waktu yang akan datang untuk menjadwalkan tayang.
+   */
   publishedAt?: string | null;
+  /**
+   * Dalam menit. Kosongkan agar dihitung dari panjang tulisan.
+   */
   readingTime?: number | null;
   isFeatured?: boolean | null;
   isBreaking?: boolean | null;
@@ -274,6 +306,9 @@ export interface Post {
 export interface Category {
   id: number;
   title: string;
+  /**
+   * Bagian akhir alamat halaman. Kosongkan agar dibuat otomatis.
+   */
   slug: string;
   description?: string | null;
   updatedAt: string;
@@ -286,6 +321,9 @@ export interface Category {
 export interface Tag {
   id: number;
   title: string;
+  /**
+   * Bagian akhir alamat halaman. Kosongkan agar dibuat otomatis.
+   */
   slug: string;
   updatedAt: string;
   createdAt: string;
@@ -297,6 +335,9 @@ export interface Tag {
 export interface Author {
   id: number;
   name: string;
+  /**
+   * Bagian akhir alamat halaman. Kosongkan agar dibuat otomatis.
+   */
   slug: string;
   bio?: string | null;
   avatar?: (number | null) | Media;
@@ -310,6 +351,9 @@ export interface Author {
 export interface News {
   id: number;
   title: string;
+  /**
+   * Bagian akhir alamat halaman. Kosongkan agar dibuat otomatis.
+   */
   slug: string;
   excerpt?: string | null;
   content: {
@@ -330,7 +374,14 @@ export interface News {
   featuredImage?: (number | null) | Media;
   category?: (number | null) | Category;
   authors?: (number | Author)[] | null;
+  tags?: (number | Tag)[] | null;
+  /**
+   * Terisi otomatis saat diterbitkan. Isi dengan waktu yang akan datang untuk menjadwalkan tayang.
+   */
   publishedAt?: string | null;
+  /**
+   * Dalam menit. Kosongkan agar dihitung dari panjang tulisan.
+   */
   readingTime?: number | null;
   isFeatured?: boolean | null;
   isBreaking?: boolean | null;
@@ -345,6 +396,9 @@ export interface News {
 export interface Dawuh {
   id: number;
   quote: string;
+  /**
+   * Bagian akhir alamat halaman. Kosongkan agar dibuat otomatis.
+   */
   slug: string;
   context?: string | null;
   topic?: (number | null) | Category;
@@ -362,6 +416,9 @@ export interface Dawuh {
 export interface Event {
   id: number;
   title: string;
+  /**
+   * Bagian akhir alamat halaman. Kosongkan agar dibuat otomatis.
+   */
   slug: string;
   description?: string | null;
   eventType?: ('halaqah' | 'pengajian-rutin' | 'tabligh-akbar' | 'silaturahmi' | 'lainnya') | null;
@@ -410,6 +467,9 @@ export interface Event {
 export interface Khazanah {
   id: number;
   title: string;
+  /**
+   * Bagian akhir alamat halaman. Kosongkan agar dibuat otomatis.
+   */
   slug: string;
   type: 'dawuh' | 'transkrip' | 'khotbah' | 'esai' | 'kajian' | 'dokumen' | 'sanad';
   content?: {
@@ -440,12 +500,25 @@ export interface Khazanah {
 export interface MediaContent {
   id: number;
   title: string;
+  /**
+   * Bagian akhir alamat halaman. Kosongkan agar dibuat otomatis.
+   */
   slug: string;
   type: 'video' | 'audio' | 'podcast' | 'photo-gallery';
   description?: string | null;
   isFeatured?: boolean | null;
   thumbnail?: (number | null) | Media;
+  /**
+   * ID video atau tautan YouTube lengkap.
+   */
   youtubeId?: string | null;
+  /**
+   * Unggah rekaman di sini, atau isi tautannya di kolom berikutnya.
+   */
+  audioFile?: (number | null) | File;
+  /**
+   * Tautan langsung ke berkas audio di tempat lain. Diabaikan jika berkas audio diunggah.
+   */
   audioUrl?: string | null;
   videoUrl?: string | null;
   /**
@@ -453,6 +526,7 @@ export interface MediaContent {
    */
   externalUrl?: string | null;
   downloadableFile?: (number | null) | Media;
+  downloadableDocument?: (number | null) | File;
   galleryItems?:
     | {
         image: number | Media;
@@ -485,6 +559,9 @@ export interface MediaContent {
     [k: string]: unknown;
   } | null;
   tags?: (number | Tag)[] | null;
+  /**
+   * Terisi otomatis saat diterbitkan. Isi dengan waktu yang akan datang untuk menjadwalkan tayang.
+   */
   publishedAt?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -496,6 +573,9 @@ export interface MediaContent {
 export interface Scholar {
   id: number;
   name: string;
+  /**
+   * Bagian akhir alamat halaman. Kosongkan agar dibuat otomatis.
+   */
   slug: string;
   birthYear?: number | null;
   deathYear?: number | null;
@@ -528,6 +608,9 @@ export interface Scholar {
 export interface CommunityPost {
   id: number;
   title: string;
+  /**
+   * Bagian akhir alamat halaman. Kosongkan agar dibuat otomatis.
+   */
   slug: string;
   type: 'alumni' | 'jamaah' | 'sosial' | 'organisasi' | 'program';
   content?: {
@@ -556,6 +639,9 @@ export interface CommunityPost {
 export interface Page {
   id: number;
   title: string;
+  /**
+   * Bagian akhir alamat halaman. Kosongkan agar dibuat otomatis.
+   */
   slug: string;
   content?: {
     root: {
@@ -572,6 +658,20 @@ export interface Page {
     };
     [k: string]: unknown;
   } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Alamat dari formulir buletin. Hapus barisnya bila pemilik alamat berhenti berlangganan.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers".
+ */
+export interface Subscriber {
+  id: number;
+  email: string;
+  consentedAt: string;
+  source?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -606,6 +706,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'files';
+        value: number | File;
       } | null)
     | ({
         relationTo: 'posts';
@@ -654,6 +758,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'pages';
         value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'subscribers';
+        value: number | Subscriber;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -785,6 +893,24 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "files_select".
+ */
+export interface FilesSelect<T extends boolean = true> {
+  title?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts_select".
  */
 export interface PostsSelect<T extends boolean = true> {
@@ -816,6 +942,7 @@ export interface NewsSelect<T extends boolean = true> {
   featuredImage?: T;
   category?: T;
   authors?: T;
+  tags?: T;
   publishedAt?: T;
   readingTime?: T;
   isFeatured?: T;
@@ -934,10 +1061,12 @@ export interface MediaContentsSelect<T extends boolean = true> {
   isFeatured?: T;
   thumbnail?: T;
   youtubeId?: T;
+  audioFile?: T;
   audioUrl?: T;
   videoUrl?: T;
   externalUrl?: T;
   downloadableFile?: T;
+  downloadableDocument?: T;
   galleryItems?:
     | T
     | {
@@ -1003,6 +1132,17 @@ export interface PagesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers_select".
+ */
+export interface SubscribersSelect<T extends boolean = true> {
+  email?: T;
+  consentedAt?: T;
+  source?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -1047,8 +1187,17 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface SiteSetting {
   id: number;
+  /**
+   * Judul beranda di tab peramban dan hasil pencarian.
+   */
   title: string;
+  /**
+   * Ringkasan beranda, juga dipakai halaman lain yang tidak punya ringkasan sendiri.
+   */
   description?: string | null;
+  /**
+   * Tampil saat tautan tanpa gambar sendiri dibagikan. Ukuran ideal 1200 × 630 piksel.
+   */
   ogImage?: (number | null) | Media;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1059,6 +1208,9 @@ export interface SiteSetting {
  */
 export interface Header {
   id: number;
+  /**
+   * Menggantikan menu bawaan di bagian atas situs. Kosongkan untuk memakai menu bawaan.
+   */
   navItems?:
     | {
         link: {
@@ -1079,6 +1231,9 @@ export interface Header {
  */
 export interface Footer {
   id: number;
+  /**
+   * Kosongkan untuk memakai tautan bawaan.
+   */
   rubrikLinks?:
     | {
         label: string;
@@ -1086,6 +1241,9 @@ export interface Footer {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Kosongkan untuk memakai tautan bawaan.
+   */
   tautanLembaga?:
     | {
         label: string;
