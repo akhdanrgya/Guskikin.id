@@ -365,10 +365,16 @@ export interface Event {
   slug: string;
   description?: string | null;
   eventType?: ('halaqah' | 'pengajian-rutin' | 'tabligh-akbar' | 'silaturahmi' | 'lainnya') | null;
+  /**
+   * Tanggal dan jam mulai. Untuk jadwal berulang, isi pertemuan pertamanya.
+   */
   startDate: string;
+  /**
+   * Agenda otomatis “Selesai” setelah waktu ini. Jika kosong, agenda selesai pada akhir hari pelaksanaan.
+   */
   endDate?: string | null;
   /**
-   * Gunakan untuk jadwal berulang, misalnya “Setiap Ahad Pagi”.
+   * Khusus jadwal berulang, misalnya “Setiap Ahad Pagi”. Agenda berlabel ini tetap tampil sampai waktu selesai yang diisi atau status diubah ke “Selesai”.
    */
   scheduleLabel?: string | null;
   venue?: string | null;
@@ -379,6 +385,9 @@ export interface Event {
    * Contoh: Terbuka untuk umum, santri dan alumni, atau undangan.
    */
   audience?: string | null;
+  /**
+   * Biarkan “Otomatis”. Pilih “Live” saat siaran berlangsung, atau “Selesai” untuk menutup agenda lebih awal.
+   */
   status?: ('upcoming' | 'today' | 'live' | 'completed') | null;
   isFeatured?: boolean | null;
   livestreamUrl?: string | null;

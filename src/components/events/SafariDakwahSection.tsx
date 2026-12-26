@@ -3,6 +3,7 @@ import Link from 'next/link'
 
 import { HomepageSectionEmptyState } from '@/components/shared/HomepageSectionEmptyState'
 import { SectionHeading } from '@/components/shared/SectionHeading'
+import { getEventStatus } from '@/lib/event-status'
 import { formatEventTime, getEventStatusLabel } from '@/lib/events'
 import type { Event } from '@/payload-types'
 
@@ -50,21 +51,28 @@ export function SafariDakwahSection({ events }: { events: Event[] }) {
         <div className="grid gap-space-lg lg:grid-cols-3">
           {events.map((event) => {
             const date = eventDateParts(event.startDate)
-            const isLive = event.status === 'live'
+            const status = getEventStatus(event)
+            const isLive = status === 'live'
             const location = [event.venue, event.city].filter(Boolean).join(', ')
 
             return (
               <article key={event.id} className="group flex flex-col rounded-lg border border-border bg-white p-space-lg transition-transform motion-safe:hover:-translate-y-1 sm:p-space-xl">
                 <div className="flex items-start justify-between gap-space-md">
-                  <time className="grid size-16 shrink-0 place-items-center rounded-lg bg-primary text-center text-primary-foreground" dateTime={event.startDate}>
-                    <span>
-                      <strong className="block font-headline-md text-headline-md leading-none">{date.day}</strong>
-                      <span className="mt-1 block font-label-sm text-[0.62rem] font-bold uppercase tracking-[0.08em]">{date.month}</span>
+                  {status === 'routine' ? (
+                    <span className="grid size-16 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
+                      <CalendarDays className="size-7" aria-hidden="true" />
                     </span>
-                  </time>
+                  ) : (
+                    <time className="grid size-16 shrink-0 place-items-center rounded-lg bg-primary text-center text-primary-foreground" dateTime={event.startDate}>
+                      <span>
+                        <strong className="block font-headline-md text-headline-md leading-none">{date.day}</strong>
+                        <span className="mt-1 block font-label-sm text-[0.62rem] font-bold uppercase tracking-[0.08em]">{date.month}</span>
+                      </span>
+                    </time>
+                  )}
                   <span className={`inline-flex items-center gap-1 rounded-full px-space-sm py-1 font-label-sm text-label-sm font-bold ${isLive ? 'bg-red-100 text-red-700' : 'bg-surface-container text-primary'}`}>
                     {isLive ? <Radio className="size-3" aria-hidden="true" /> : null}
-                    {getEventStatusLabel(event.status)}
+                    {getEventStatusLabel(status)}
                   </span>
                 </div>
                 <span className="mt-space-lg inline-flex items-center gap-space-xs font-label-sm text-label-sm font-bold text-secondary">

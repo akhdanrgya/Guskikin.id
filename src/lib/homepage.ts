@@ -1,6 +1,8 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { getEventStatus } from '@/lib/event-status'
+import { getActiveEvents } from '@/lib/events'
 import type {
   CommunityPost,
   Dawuh,
@@ -116,21 +118,7 @@ export const getHomepageContent = async (): Promise<HomepageContent> => {
             sort: '-date',
           }),
         ),
-        safeDocs<Event>('events', () =>
-          payload.find({
-            collection: 'events',
-            depth: 1,
-            limit: 3,
-            overrideAccess: false,
-            pagination: false,
-            sort: 'startDate',
-            where: {
-              status: {
-                in: ['live', 'today', 'upcoming'],
-              },
-            },
-          }),
-        ),
+        safeDocs<Event>('events', async () => ({ docs: await getActiveEvents(payload, 3) })),
         safeDocs<Khazanah>('khazanah', () =>
           payload.find({
             collection: 'khazanah',
@@ -179,7 +167,9 @@ export const getHomepageContent = async (): Promise<HomepageContent> => {
       (record) => record._status === 'published',
     )
     const selectedDawuh = populatedMany<Dawuh>(homepageData.featuredDawuh)
-    const selectedEvents = populatedMany<Event>(homepageData.featuredEvents)
+    const selectedEvents = populatedMany<Event>(homepageData.featuredEvents).filter(
+      (event) => getEventStatus(event) !== 'completed',
+    )
     const selectedKhazanah = populatedMany<Khazanah>(homepageData.featuredKhazanah)
     const mediaFeatured =
       media.find((record) => record.isFeatured) ??
