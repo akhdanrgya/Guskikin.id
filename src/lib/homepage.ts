@@ -138,7 +138,7 @@ export const getHomepageContent = async (): Promise<HomepageContent> => {
             limit: 3,
             overrideAccess: false,
             pagination: false,
-            sort: '-year',
+            sort: '-createdAt',
           }),
         ),
         safeDocs<MediaContent>('media', () =>
