@@ -1,8 +1,10 @@
 'use client'
 
-import { animate, motion, MotionConfig, useReducedMotion, useScroll, useSpring } from 'framer-motion'
+import { animate, motion, MotionConfig, useScroll, useSpring } from 'framer-motion'
 import { usePathname } from 'next/navigation'
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
+
+import { prefersReducedMotionNow, useHydratedReducedMotion } from '@/components/motion/useHydratedReducedMotion'
 
 const easing = [0.22, 1, 0.36, 1] as const
 
@@ -13,7 +15,7 @@ export const MotionProvider = ({ children }: { children: ReactNode }) => (
 export const MotionPage = ({ children }: { children: ReactNode }) => {
   const pathname = usePathname()
   const rootRef = useRef<HTMLDivElement>(null)
-  const prefersReducedMotion = useReducedMotion()
+  const prefersReducedMotion = useHydratedReducedMotion()
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, {
     damping: 35,
@@ -23,7 +25,7 @@ export const MotionPage = ({ children }: { children: ReactNode }) => {
 
   useLayoutEffect(() => {
     const root = rootRef.current
-    if (!root || prefersReducedMotion) return
+    if (!root || prefersReducedMotionNow()) return
 
     const animationControls: ReturnType<typeof animate>[] = []
     const sections = Array.from(root.querySelectorAll<HTMLElement>('section')).filter(
@@ -111,7 +113,7 @@ export const MotionPage = ({ children }: { children: ReactNode }) => {
 }
 
 export const MotionFooter = ({ children }: { children: ReactNode }) => {
-  const prefersReducedMotion = useReducedMotion()
+  const prefersReducedMotion = useHydratedReducedMotion()
 
   return (
     <motion.div
