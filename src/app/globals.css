@@ -238,3 +238,18 @@
   .article-prose ul { list-style: disc; }
   .article-prose ol { list-style: decimal; }
 }
+
+/* Shown while a page without a loading skeleton is being fetched. */
+.navigation-progress {
+  animation: navigation-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) 150ms both;
+}
+
+@keyframes navigation-progress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(0.92);
+  }
+}

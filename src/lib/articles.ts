@@ -1,5 +1,6 @@
 import config from '@payload-config'
 import { getPayload, type Where } from 'payload'
+import { cache } from 'react'
 
 import type { Author, Category, Media, Post, Tag } from '@/payload-types'
 
@@ -173,26 +174,22 @@ export const getArticleArchive = async ({
   }
 }
 
-export const getArticleBySlug = async (slug: string) => {
-  try {
-    const payload = await getPayload({ config })
-    const result = await payload.find({
-      collection: 'posts',
-      depth: 2,
-      limit: 1,
-      overrideAccess: false,
-      pagination: false,
-      where: {
-        and: [publishedWhere, { slug: { equals: slug } }],
-      },
-    })
+/** Database errors are thrown on purpose, so an outage is not reported as a missing page. */
+export const getArticleBySlug = cache(async (slug: string) => {
+  const payload = await getPayload({ config })
+  const result = await payload.find({
+    collection: 'posts',
+    depth: 2,
+    limit: 1,
+    overrideAccess: false,
+    pagination: false,
+    where: {
+      and: [publishedWhere, { slug: { equals: slug } }],
+    },
+  })
 
-    return result.docs[0] ?? null
-  } catch (error) {
-    console.error(`Unable to load article ${slug}`, error)
-    return null
-  }
-}
+  return result.docs[0] ?? null
+})
 
 export const getRelatedArticles = async (post: Post, limit = 3) => {
   try {
