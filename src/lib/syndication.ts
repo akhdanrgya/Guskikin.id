@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 
 import { getAuthors, isMedia } from '@/lib/articles'
 import { getContentPath, getPublicationDate } from '@/lib/metadata'
+import { getPageLinks } from '@/lib/pages'
 import { getRichTextExcerpt } from '@/lib/rich-text'
 import { absoluteURL } from '@/lib/site'
 import type { News, Post } from '@/payload-types'
@@ -51,6 +52,38 @@ export const getSitemapSections = async () => {
       return { path, records: docs.map(({ slug, updatedAt }) => ({ slug, updatedAt })) }
     }),
   )
+}
+
+type SlugRecord = { slug: string; updatedAt: string }
+
+const isRecord = <T extends SlugRecord>(value: number | T): value is T => typeof value === 'object'
+
+/** Pages outside the archives. Tags and authors are only listed once something public uses them. */
+export const getSitemapExtras = async () => {
+  const payload = await getPayload({ config })
+  const query = { depth: 1, overrideAccess: false, pagination: false } as const
+  const [posts, news, media, scholars, pages] = await Promise.all([
+    payload.find({ collection: 'posts', select: { authors: true, tags: true }, ...query }),
+    payload.find({ collection: 'news', select: { authors: true, tags: true }, ...query }),
+    payload.find({ collection: 'media-contents', select: { tags: true }, ...query }),
+    payload.find({ collection: 'scholars', select: { slug: true, updatedAt: true }, ...query }),
+    getPageLinks(),
+  ])
+  const stories = [...posts.docs, ...news.docs]
+  const tags = [...stories, ...media.docs].flatMap((record) => record.tags ?? []).filter(isRecord)
+  const authors = stories.flatMap((record) => record.authors ?? []).filter(isRecord)
+  const toEntries = (section: string, records: SlugRecord[]) =>
+    [...new Map(records.map((record) => [record.slug, record])).values()].map(({ slug, updatedAt }) => ({
+      path: getContentPath(section, slug),
+      updatedAt,
+    }))
+
+  return [
+    ...toEntries('tag', tags),
+    ...toEntries('penulis', authors),
+    ...toEntries('khazanah/sanad', scholars.docs),
+    ...pages.map(({ slug, updatedAt }) => ({ path: `/${encodeURIComponent(slug)}`, updatedAt })),
+  ]
 }
 
 export const getRecentNews = async () => {
