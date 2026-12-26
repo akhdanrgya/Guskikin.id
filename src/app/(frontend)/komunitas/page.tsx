@@ -13,16 +13,11 @@ import {
   getCommunityImage,
   type CommunityFilters,
 } from '@/lib/community'
+import { createArchiveMetadata } from '@/lib/metadata'
 import { getRichTextExcerpt } from '@/lib/rich-text'
 import type { CommunityPost } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
-
-export const metadata: Metadata = {
-  title: 'Komunitas | guskikin.id',
-  description:
-    'Kabar alumni, jamaah, organisasi, kegiatan sosial, dan program komunitas dari jejaring Tebuireng.',
-}
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
@@ -86,6 +81,17 @@ const CommunityCard = ({ record }: { record: CommunityPost }) => {
     </article>
   )
 }
+
+export const generateMetadata = ({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> =>
+  createArchiveMetadata(
+    {
+      description:
+        'Kabar alumni, jamaah, organisasi, kegiatan sosial, dan program komunitas dari jejaring Tebuireng.',
+      path: '/komunitas',
+      title: 'Komunitas',
+    },
+    searchParams,
+  )
 
 export default async function CommunityPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams

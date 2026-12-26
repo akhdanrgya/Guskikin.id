@@ -2,12 +2,14 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { StaticPage, StaticProse } from '@/components/shared/StaticPage'
+import { createPageMetadata } from '@/lib/metadata'
 import { siteContact } from '@/lib/site'
 
-export const metadata: Metadata = {
-  title: 'Kebijakan Privasi | guskikin.id',
+export const metadata: Metadata = createPageMetadata({
   description: 'Data yang dicatat guskikin.id saat Anda berkunjung, kegunaannya, dan hak Anda atas data itu.',
-}
+  path: '/kebijakan-privasi',
+  title: 'Kebijakan Privasi',
+})
 
 // Keep in step with src/lib/analytics.ts, which defines the cookies and stored fields.
 export default function PrivacyPolicyPage() {

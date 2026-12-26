@@ -20,6 +20,7 @@ import {
   getRelatedEvents,
   isEventMedia,
 } from '@/lib/events'
+import { createPageMetadata, getContentPath } from '@/lib/metadata'
 
 export const dynamic = 'force-dynamic'
 
@@ -29,7 +30,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params
   const event = await getEventBySlug(slug)
   if (!event) return { title: 'Agenda tidak ditemukan | guskikin.id' }
-  return { title: `${event.title} | guskikin.id`, description: event.description || undefined }
+
+  return createPageMetadata({
+    description: event.description,
+    image: getEventImageURL(event.poster),
+    path: getContentPath('agenda', event.slug),
+    title: event.title,
+  })
 }
 
 const Action = ({ children, href, primary = false }: { children: React.ReactNode; href: string; primary?: boolean }) => (

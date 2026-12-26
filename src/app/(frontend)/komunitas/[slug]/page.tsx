@@ -13,6 +13,7 @@ import {
   getCommunityPostBySlug,
   getRelatedCommunityPosts,
 } from '@/lib/community'
+import { createPageMetadata, getContentPath } from '@/lib/metadata'
 import { getRichTextExcerpt } from '@/lib/rich-text'
 
 export const dynamic = 'force-dynamic'
@@ -24,18 +25,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const record = await getCommunityPostBySlug(slug)
   if (!record) return { title: 'Komunitas tidak ditemukan | guskikin.id' }
 
-  const description = getRichTextExcerpt(record.content, 155) ?? undefined
-  const image = getCommunityImage(record.image, 'feature')
-  return {
-    title: `${record.title} | guskikin.id`,
-    description,
-    openGraph: {
-      description,
-      images: image ? [{ alt: image.alt, url: image.src }] : undefined,
-      title: record.title,
-      type: 'article',
-    },
-  }
+  return createPageMetadata({
+    article: { modifiedTime: record.updatedAt, publishedTime: record.createdAt },
+    description: getRichTextExcerpt(record.content, 155),
+    image: getCommunityImage(record.image, 'feature')?.src,
+    path: getContentPath('komunitas', record.slug),
+    title: record.title,
+  })
 }
 
 export default async function CommunityDetailPage({ params }: PageProps) {

@@ -17,6 +17,7 @@ import {
   getRelatedArticles,
   getTags,
 } from '@/lib/articles'
+import { createPageMetadata, getContentPath, getPublicationDate } from '@/lib/metadata'
 
 export const dynamic = 'force-dynamic'
 
@@ -30,18 +31,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!post) return { title: 'Artikel tidak ditemukan | guskikin.id' }
 
-  return {
-    title: `${post.title} | guskikin.id`,
-    description: post.excerpt || undefined,
-    openGraph: {
-      description: post.excerpt || undefined,
-      images: getMediaURL(post.featuredImage, 'feature')
-        ? [{ url: getMediaURL(post.featuredImage, 'feature')! }]
-        : undefined,
-      title: post.title,
-      type: 'article',
+  return createPageMetadata({
+    article: {
+      authors: getAuthors(post).map((author) => author.name),
+      modifiedTime: post.updatedAt,
+      publishedTime: getPublicationDate(post),
     },
-  }
+    description: post.excerpt,
+    image: getMediaURL(post.featuredImage, 'feature'),
+    path: getContentPath('artikel', post.slug),
+    title: post.title,
+  })
 }
 
 export default async function ArticleDetailPage({ params }: PageProps) {

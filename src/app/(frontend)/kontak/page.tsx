@@ -3,12 +3,14 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { StaticPage } from '@/components/shared/StaticPage'
+import { createPageMetadata } from '@/lib/metadata'
 import { siteContact } from '@/lib/site'
 
-export const metadata: Metadata = {
-  title: 'Kontak Redaksi | guskikin.id',
+export const metadata: Metadata = createPageMetadata({
   description: 'Hubungi redaksi guskikin.id melalui email atau WhatsApp.',
-}
+  path: '/kontak',
+  title: 'Kontak Redaksi',
+})
 
 const channels = [
   {

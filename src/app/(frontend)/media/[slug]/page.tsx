@@ -17,6 +17,7 @@ import {
   getMediaTypeLabel,
   isMediaAsset,
 } from '@/lib/media'
+import { createPageMetadata, getContentPath } from '@/lib/metadata'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,12 +27,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params
   const record = await getMediaBySlug(slug)
   if (!record) return { title: 'Media tidak ditemukan | guskikin.id' }
-  const image = getMediaAssetURL(record.thumbnail, 'feature')
-  return {
-    title: `${record.title} | guskikin.id`,
-    description: record.description || undefined,
-    openGraph: image ? { images: [{ url: image }], title: record.title } : undefined,
-  }
+
+  return createPageMetadata({
+    description: record.description,
+    image: getMediaAssetURL(record.thumbnail, 'feature'),
+    path: getContentPath('media', record.slug),
+    title: record.title,
+  })
 }
 
 const TypeIcon = ({ type }: { type: 'video' | 'audio' | 'podcast' | 'photo-gallery' }) => type === 'audio' ? <Headphones /> : type === 'photo-gallery' ? <ImageIcon /> : type === 'podcast' ? <Mic2 /> : <Video />

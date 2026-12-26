@@ -26,14 +26,10 @@ import {
   isMediaAsset,
   type MediaType,
 } from '@/lib/media'
+import { createArchiveMetadata } from '@/lib/metadata'
 import type { MediaContent } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
-
-export const metadata: Metadata = {
-  title: 'Galeri Multimedia | guskikin.id',
-  description: 'Video, podcast, rekaman audio, dan dokumentasi foto khazanah guskikin.id.',
-}
 
 type SearchParams = Promise<{ jenis?: string | string[]; page?: string | string[]; q?: string | string[]; urut?: string | string[] }>
 const mediaTypes: MediaContent['type'][] = ['video', 'podcast', 'photo-gallery', 'audio']
@@ -81,6 +77,17 @@ const GalleryCard = ({ record, large = false }: { record: MediaContent; large?: 
   const imageURL = getMediaAssetURL(record.thumbnail) || (firstGalleryImage && isMediaAsset(firstGalleryImage) ? firstGalleryImage.sizes?.card?.url || firstGalleryImage.url : null)
   return <article className={`group relative overflow-hidden rounded-2xl bg-primary ${large ? 'min-h-[25rem] md:col-span-2 md:row-span-2' : 'min-h-48'}`}>{imageURL ? <MediaCover record={{ ...record, thumbnail: firstGalleryImage || record.thumbnail }} sizes={large ? '(max-width: 768px) 100vw, 66vw' : '(max-width: 768px) 100vw, 33vw'} /> : <div className="absolute inset-0 grid place-items-center bg-[#173f31] text-white/30"><ImageIcon aria-hidden="true" className="size-14" /></div>}<div className="absolute inset-0 bg-black/45" /><div className="absolute inset-x-0 bottom-0 p-5 text-white"><div className="flex flex-wrap gap-2"><span className="rounded-full bg-secondary px-2.5 py-1 font-caption text-caption font-bold">{record.galleryItems?.length ? `${record.galleryItems.length} foto` : 'Album editorial'}</span>{record.location ? <span className="rounded-full bg-black/35 px-2.5 py-1 font-caption text-caption">{record.location}</span> : null}</div><h3 className={`mt-3 font-editorial font-bold leading-tight ${large ? 'text-headline-md sm:text-headline-lg-mobile' : 'text-headline-sm'}`}><Link href={`/media/${record.slug}`}>{record.title}</Link></h3>{record.description && large ? <p className="mt-2 line-clamp-2 max-w-xl font-body-sm text-body-sm leading-6 text-white/80">{record.description}</p> : null}</div></article>
 }
+
+export const generateMetadata = ({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> =>
+  createArchiveMetadata(
+    {
+      description:
+        'Video, podcast, rekaman audio, dan dokumentasi foto khazanah guskikin.id.',
+      path: '/media',
+      title: 'Galeri Multimedia',
+    },
+    searchParams,
+  )
 
 export default async function MediaPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams

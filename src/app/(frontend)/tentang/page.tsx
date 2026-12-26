@@ -10,10 +10,13 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 
-export const metadata: Metadata = {
-  title: 'Tentang Redaksi | guskikin.id',
+import { createPageMetadata } from '@/lib/metadata'
+
+export const metadata: Metadata = createPageMetadata({
   description: 'Visi, misi, dan profil orang-orang di balik redaksi guskikin.id.',
-}
+  path: '/tentang',
+  title: 'Tentang Redaksi',
+})
 
 const editorialMembers = [
   {

@@ -16,6 +16,7 @@ import {
   isDawuhMedia,
   isDawuhTopic,
 } from '@/lib/dawuh'
+import { createPageMetadata, getContentPath } from '@/lib/metadata'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,10 +27,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const record = await getDawuhBySlug(slug)
   if (!record) return { title: 'Dawuh tidak ditemukan | guskikin.id' }
 
-  return {
-    title: `${record.context || 'Mutiara Dawuh'} | guskikin.id`,
+  return createPageMetadata({
     description: record.quote,
-  }
+    image: getDawuhImageURL(record.portrait),
+    path: getContentPath('dawuh', record.slug),
+    title: record.context || 'Mutiara Dawuh',
+  })
 }
 
 export default async function DawuhDetailPage({ params }: PageProps) {
