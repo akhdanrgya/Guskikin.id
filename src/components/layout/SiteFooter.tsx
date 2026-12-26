@@ -37,7 +37,7 @@ export const SiteFooter = () => {
             <div className="rounded-lg bg-cream-bg p-space-lg">
               <span className="mb-space-xs block font-headline-sm text-headline-sm font-bold text-primary">Identitas Editorial</span>
               <p className="font-body-sm text-body-sm leading-6 text-text-body">
-                Informasi penulis, sumber, tanggal terbit, dan kebijakan koreksi disajikan secara jelas pada setiap publikasi.
+                Kenali tim redaksi, cara kami memverifikasi informasi, dan cara mengajukan koreksi.
               </p>
               <Link href="/tentang" className="mt-space-md inline-flex font-label-sm text-label-sm font-bold text-secondary hover:text-accent-gold-dark">
                 Tentang redaksi
@@ -49,9 +49,9 @@ export const SiteFooter = () => {
         <div className="mt-space-2xl flex flex-col gap-space-md border-t border-border pt-space-lg font-caption text-caption text-text-body md:flex-row md:items-center md:justify-between">
           <p>© {currentYear} guskikin.id — Seluruh hak cipta dilindungi.</p>
           <div className="flex flex-wrap gap-space-md">
-            <Link href="/tentang" className="hover:text-primary">Pedoman media</Link>
-            <Link href="/tentang" className="hover:text-primary">Kebijakan privasi</Link>
-            <Link href="/tentang" className="hover:text-primary">Kontak</Link>
+            <Link href="/pedoman-media" className="hover:text-primary">Pedoman media</Link>
+            <Link href="/kebijakan-privasi" className="hover:text-primary">Kebijakan privasi</Link>
+            <Link href="/kontak" className="hover:text-primary">Kontak</Link>
           </div>
         </div>
       </div>
