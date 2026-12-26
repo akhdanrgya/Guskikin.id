@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic'
 
 type SearchParams = Promise<{ bulan?: string | string[] }>
 
-const weekdays = ['Ahad', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
+const weekdays = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
 
 export const generateMetadata = (): Promise<Metadata> => createPageMetadata({
   description: 'Kalender bulanan pengajian, silaturahmi, dan agenda Gus Kikin.',

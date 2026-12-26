@@ -36,7 +36,23 @@ Variabel yang dibutuhkan tersedia di `.env.example`:
 - `PAYLOAD_SECRET` untuk autentikasi Payload
 - `NEXT_PUBLIC_SITE_URL` untuk URL kanonis aplikasi
 - `S3_*` untuk bucket R2/S3-compatible
-- `NEXT_PUBLIC_GA_ID` untuk analytics opsional
+- `NEXT_PUBLIC_GA_ID` untuk Google Analytics (opsional, format `G-XXXXXXX`)
+
+### CORS untuk unggahan audio dan PDF
+
+Collection `files` diunggah langsung dari peramban ke bucket, karena Vercel membatasi ukuran request
+4,5 MB. Pasang aturan CORS ini pada bucket R2:
+
+```json
+[
+  {
+    "AllowedOrigins": ["https://www.guskikin.id", "http://localhost:3000"],
+    "AllowedMethods": ["PUT"],
+    "AllowedHeaders": ["*"],
+    "ExposeHeaders": ["ETag"]
+  }
+]
+```
 
 ## Quality checks
 

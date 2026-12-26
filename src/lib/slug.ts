@@ -6,6 +6,8 @@ export const slugify = (value: string) => {
     .normalize('NFKD')
     .replace(/[\u0300-\u036f'‘’`"“”ʼʿʾ]/g, '')
     .toLowerCase()
+    // Initials stay together: "K.H. Hasyim" becomes "kh-hasyim".
+    .replace(/\b([a-z])\./g, '$1')
     .replace(/&/g, ' dan ')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
