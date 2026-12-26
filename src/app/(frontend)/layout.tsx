@@ -5,6 +5,9 @@ import { VisitorTracker } from '@/components/analytics/VisitorTracker'
 import { getLatestNews } from '@/lib/news'
 import { Suspense } from 'react'
 
+// Static pages also render the latest headline in the header, so refresh them periodically.
+export const revalidate = 600
+
 async function HeaderWithLatestNews({ initialNow }: { initialNow: string }) {
   const latestNews = await getLatestNews()
 
