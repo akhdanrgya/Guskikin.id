@@ -92,7 +92,7 @@ export default async function DawuhDetailPage({ params }: PageProps) {
 
         <aside className="mt-6 flex items-start gap-3 rounded-2xl border border-primary/15 bg-surface-container-low p-5">
           <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
-          <div><h2 className="font-label-md text-label-md font-bold text-primary">Catatan editorial</h2><p className="mt-1 font-body-sm text-body-sm leading-6 text-text-body">Konteks dan sumber kutipan mengikuti data yang dikelola redaksi di Payload. Periksa informasi sumber sebelum menggunakan kutipan untuk publikasi lain.</p></div>
+          <div><h2 className="font-label-md text-label-md font-bold text-primary">Catatan editorial</h2><p className="mt-1 font-body-sm text-body-sm leading-6 text-text-body">Konteks dan sumber kutipan mengikuti data yang dikelola redaksi. Periksa informasi sumber sebelum menggunakan kutipan untuk publikasi lain.</p></div>
         </aside>
 
         <RelatedContentSection

@@ -8,6 +8,7 @@ import { ArticleImage } from '@/components/articles/ArticleImage'
 import { AuthorProfile } from '@/components/authors/AuthorProfile'
 import { ShareActions } from '@/components/shared/ShareActions'
 import { RelatedContentSection } from '@/components/shared/RelatedContentSection'
+import { TagLinks } from '@/components/shared/TagLinks'
 import { getArticleBySlug } from '@/lib/articles'
 import { createPageMetadata, getContentPath, getPublicationDate } from '@/lib/metadata'
 import {
@@ -16,8 +17,10 @@ import {
   getNewsBySlug,
   getNewsCategory,
   getNewsMediaURL,
+  getNewsTags,
   getRelatedNews,
 } from '@/lib/news'
+import { getReadingTime } from '@/lib/reading-time'
 
 export const dynamic = 'force-dynamic'
 
@@ -53,6 +56,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
 
   const category = getNewsCategory(record)
   const authors = getNewsAuthors(record)
+  const tags = getNewsTags(record)
   const hasImage = Boolean(getNewsMediaURL(record.featuredImage, 'feature'))
   const relatedNews = await getRelatedNews(record)
 
@@ -64,7 +68,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
             <Link className="hover:text-primary" href="/">Beranda</Link>
             <span aria-hidden="true">/</span>
             <Link className="hover:text-primary" href="/berita">Berita</Link>
-            {category ? <><span aria-hidden="true">/</span><span className="font-bold text-primary">{category.title}</span></> : null}
+            {category ? <><span aria-hidden="true">/</span><Link className="font-bold text-primary" href={`/berita?kategori=${encodeURIComponent(category.slug)}`}>{category.title}</Link></> : null}
           </nav>
 
           <span className="mt-10 inline-flex rounded-full bg-emerald-50 px-3 py-1.5 font-label-sm text-label-sm font-bold uppercase tracking-wide text-primary ring-1 ring-emerald-100">
@@ -76,7 +80,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
           {record.excerpt ? <p className="mt-6 max-w-3xl font-body-lg text-body-lg leading-8 text-text-body">{record.excerpt}</p> : null}
           <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 border-t border-border pt-5 font-label-sm text-label-sm text-text-body">
             <span className="inline-flex items-center gap-2"><CalendarDays aria-hidden="true" className="size-4 text-secondary" /> {formatNewsDate(record.publishedAt || record.createdAt)}</span>
-            <span className="inline-flex items-center gap-2"><Clock3 aria-hidden="true" className="size-4 text-secondary" /> {record.readingTime || 3} menit baca</span>
+            <span className="inline-flex items-center gap-2"><Clock3 aria-hidden="true" className="size-4 text-secondary" /> {getReadingTime(record)} menit baca</span>
             {authors.length ? authors.map((author) => <AuthorProfile author={author} compact key={author.id} />) : <AuthorProfile compact />}
           </div>
         </div>
@@ -92,6 +96,11 @@ export default async function NewsDetailPage({ params }: PageProps) {
           className="article-prose mx-auto max-w-3xl rounded-2xl border border-border bg-white px-6 py-8 shadow-[0_10px_35px_rgba(15,81,50,0.045)] sm:px-10 sm:py-11"
           data={record.content}
         />
+        {tags.length ? (
+          <div className="mx-auto mt-6 max-w-3xl">
+            <TagLinks tags={tags} />
+          </div>
+        ) : null}
         <div className="mx-auto mt-6 max-w-3xl">
           <ShareActions excerpt={record.excerpt} path={`/berita/${record.slug}`} title={record.title} />
         </div>

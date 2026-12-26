@@ -2,6 +2,7 @@ import config from '@payload-config'
 import { getPayload, type Where } from 'payload'
 import { cache } from 'react'
 
+import { decodeSlug } from '@/lib/slug'
 import type { Author, Category, Media, Post, Tag } from '@/payload-types'
 
 export const ARTICLE_PAGE_SIZE = 6
@@ -50,16 +51,13 @@ export const getMediaURL = (
   return media.sizes?.[size]?.url || media.url || null
 }
 
-export const formatArticleDate = (date?: string | null) => {
-  if (!date) return 'Belum dijadwalkan'
-
-  return new Intl.DateTimeFormat('id-ID', {
+export const formatArticleDate = (date: string) =>
+  new Intl.DateTimeFormat('id-ID', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
     timeZone: 'Asia/Jakarta',
   }).format(new Date(date))
-}
 
 export const getArticleArchive = async ({
   categorySlug,
@@ -109,27 +107,28 @@ export const getArticleArchive = async ({
       filters.push({ category: { equals: selectedCategory.id } })
     }
 
-    const hasActiveFilter = Boolean(query?.trim() || selectedCategory)
+    const hasActiveFilter = Boolean(query?.trim() || selectedCategory || sort !== 'terbaru')
     const normalizedPage = Math.max(1, page)
     let featured: Post | null = null
 
-    if (normalizedPage === 1 && !hasActiveFilter) {
-      const featuredResult = await payload.find({
-        collection: 'posts',
-        depth: 2,
-        limit: 1,
-        overrideAccess: false,
-        pagination: false,
-        sort: '-publishedAt',
-        where: {
-          and: [publishedWhere, { isFeatured: { equals: true } }],
-        },
-      })
-      featured = featuredResult.docs[0] ?? null
-    }
-
-    if (featured) {
-      filters.push({ id: { not_equals: featured.id } })
+    // The highlight is left out of every page, not only the first, so later pages do not shift.
+    if (!hasActiveFilter) {
+      const findLatest = async (where: Where) => {
+        const { docs } = await payload.find({
+          collection: 'posts',
+          depth: 2,
+          limit: 1,
+          overrideAccess: false,
+          pagination: false,
+          sort: '-publishedAt',
+          where,
+        })
+        return docs[0] ?? null
+      }
+      featured =
+        (await findLatest({ and: [publishedWhere, { isFeatured: { equals: true } }] })) ??
+        (await findLatest(publishedWhere))
+      if (featured) filters.push({ id: { not_equals: featured.id } })
     }
 
     const sortValue =
@@ -144,15 +143,10 @@ export const getArticleArchive = async ({
       where: { and: filters },
     })
 
-    if (!featured && normalizedPage === 1 && !hasActiveFilter && postsResult.docs.length) {
-      featured = postsResult.docs[0]
-      postsResult.docs = postsResult.docs.slice(1)
-    }
-
     return {
       categories: categoriesResult.docs,
       error: false,
-      featured,
+      featured: normalizedPage === 1 ? featured : null,
       page: postsResult.page ?? normalizedPage,
       posts: postsResult.docs,
       tags: tagsResult.docs,
@@ -184,7 +178,7 @@ export const getArticleBySlug = cache(async (slug: string) => {
     overrideAccess: false,
     pagination: false,
     where: {
-      and: [publishedWhere, { slug: { equals: slug } }],
+      and: [publishedWhere, { slug: { equals: decodeSlug(slug) } }],
     },
   })
 

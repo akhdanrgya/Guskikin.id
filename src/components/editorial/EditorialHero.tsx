@@ -9,6 +9,7 @@ import { AuthorProfile } from '@/components/authors/AuthorProfile'
 import { ArticleImage } from '@/components/articles/ArticleImage'
 import { HomepageSectionEmptyState } from '@/components/shared/HomepageSectionEmptyState'
 import { formatArticleDate, getAuthors, getCategory } from '@/lib/articles'
+import { getReadingTime } from '@/lib/reading-time'
 import type { Post } from '@/payload-types'
 
 export function EditorialHero({
@@ -33,7 +34,7 @@ export function EditorialHero({
   const category = getCategory(leadStory)?.title || 'Artikel Pilihan'
   const author = getAuthors(leadStory)[0]
   const href = `/artikel/${leadStory.slug}`
-  const readingTime = `${leadStory.readingTime || 5} menit baca`
+  const readingTime = `${getReadingTime(leadStory)} menit baca`
 
   return (
     <section
@@ -155,7 +156,7 @@ export function EditorialHero({
                       </span>
                       <span className="inline-flex items-center gap-1 text-text-body">
                         <Clock3 className="size-3" aria-hidden="true" />
-                        {story.readingTime || 5} menit baca
+                        {getReadingTime(story)} menit baca
                       </span>
                     </div>
 

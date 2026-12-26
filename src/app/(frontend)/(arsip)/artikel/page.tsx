@@ -14,6 +14,7 @@ import {
 
 import { ArticleImage } from '@/components/articles/ArticleImage'
 import { AuthorProfile } from '@/components/authors/AuthorProfile'
+import { TagLinks } from '@/components/shared/TagLinks'
 import {
   ARTICLE_PAGE_SIZE,
   formatArticleDate,
@@ -23,6 +24,7 @@ import {
   type ArticleSort,
 } from '@/lib/articles'
 import { createArchiveMetadata } from '@/lib/metadata'
+import { getReadingTime } from '@/lib/reading-time'
 import type { Post } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
@@ -64,11 +66,11 @@ const ArticleMeta = ({ post }: { post: Post }) => (
   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-label-sm text-label-sm text-text-body">
     <span className="inline-flex items-center gap-1.5 font-semibold text-secondary">
       <CalendarDays aria-hidden="true" className="size-3.5" />
-      {formatArticleDate(post.publishedAt)}
+      {formatArticleDate(post.publishedAt || post.createdAt)}
     </span>
     <span className="inline-flex items-center gap-1.5">
       <Clock3 aria-hidden="true" className="size-3.5" />
-      {post.readingTime || 5} menit baca
+      {getReadingTime(post)} menit baca
     </span>
   </div>
 )
@@ -336,11 +338,11 @@ export default async function ArticleArchivePage({
             <section className="rounded-2xl border border-border bg-white p-5">
               <span className="font-label-sm text-label-sm font-bold uppercase tracking-[0.12em] text-secondary">Jelajah Khazanah</span>
               <h2 className="mt-1 font-editorial text-headline-sm font-bold text-text-headline">Topik Pilihan</h2>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {archive.tags.length ? archive.tags.map((tag) => (
-                  <span className="rounded-full border border-border bg-surface-muted px-3 py-1.5 font-caption text-caption font-semibold text-text-body" key={tag.id}>#{tag.title.replaceAll(' ', '')}</span>
-                )) : (
-                  <p className="font-body-sm text-body-sm leading-6 text-text-body">Tag dari Payload akan tampil otomatis di sini.</p>
+              <div className="mt-4">
+                {archive.tags.length ? (
+                  <TagLinks tags={archive.tags} />
+                ) : (
+                  <p className="font-body-sm text-body-sm leading-6 text-text-body">Belum ada topik pilihan.</p>
                 )}
               </div>
             </section>

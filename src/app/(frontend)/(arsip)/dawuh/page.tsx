@@ -153,7 +153,6 @@ export default async function DawuhPage({ searchParams }: { searchParams: Search
   const page = Number.isFinite(requestedPage) ? Math.max(1, requestedPage) : 1
   const archive = await getDawuhArchive({ page, query, topicSlug })
   const activeTopic = archive.topics.find((topic) => topic.slug === topicSlug)
-  const totalAvailable = archive.totalDocs + (archive.featured ? 1 : 0)
   const start = archive.totalDocs ? (archive.page - 1) * DAWUH_PAGE_SIZE + 1 : 0
   const end = archive.records.length ? start + archive.records.length - 1 : 0
 
@@ -194,11 +193,11 @@ export default async function DawuhPage({ searchParams }: { searchParams: Search
               {topicSlug ? <input name="topik" type="hidden" value={topicSlug} /> : null}
               <button className="min-h-12 rounded-xl bg-primary px-6 font-label-sm text-label-sm font-bold text-white hover:bg-emerald-deep" type="submit">Cari arsip</button>
               <div className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-surface-container-low px-4 font-label-sm text-label-sm font-bold text-primary">
-                <ShieldCheck aria-hidden="true" className="size-4" /> {totalAvailable} catatan tersedia
+                <ShieldCheck aria-hidden="true" className="size-4" /> {archive.totalAvailable} catatan tersedia
               </div>
             </div>
             <nav aria-label="Filter topik dawuh" className="mt-4 flex flex-wrap gap-2">
-              <Link className={`rounded-full px-4 py-2 font-label-sm text-label-sm font-bold ${!activeTopic ? 'bg-primary text-white' : 'bg-surface-container-low text-text-body hover:text-primary'}`} href={buildDawuhURL({ query })}>Semua Dawuh ({totalAvailable})</Link>
+              <Link className={`rounded-full px-4 py-2 font-label-sm text-label-sm font-bold ${!activeTopic ? 'bg-primary text-white' : 'bg-surface-container-low text-text-body hover:text-primary'}`} href={buildDawuhURL({ query })}>Semua Dawuh ({archive.totalAvailable})</Link>
               {archive.topics.map((topic) => (
                 <Link className={`rounded-full px-4 py-2 font-label-sm text-label-sm font-semibold ${activeTopic?.id === topic.id ? 'bg-primary text-white' : 'bg-surface-container-low text-text-body hover:text-primary'}`} href={buildDawuhURL({ query, topic: topic.slug })} key={topic.id}>{topic.title} ({topic.count})</Link>
               ))}
@@ -250,7 +249,7 @@ export default async function DawuhPage({ searchParams }: { searchParams: Search
 
             <section className="rounded-2xl border border-border bg-white p-5">
               <div className="flex items-center gap-2"><Sparkles aria-hidden="true" className="size-4 text-secondary" /><h2 className="font-editorial text-headline-sm font-bold text-primary">Topik Kalam</h2></div>
-              <div className="mt-4 flex flex-wrap gap-2">{archive.topics.length ? archive.topics.map((topic) => <Link className="rounded-full bg-surface-container-low px-3 py-1.5 font-caption text-caption font-semibold text-text-body hover:text-primary" href={buildDawuhURL({ topic: topic.slug })} key={topic.id}>#{topic.title.replaceAll(' ', '')} ({topic.count})</Link>) : <p className="font-body-sm text-body-sm leading-6 text-text-body">Topik akan muncul otomatis dari data Payload.</p>}</div>
+              <div className="mt-4 flex flex-wrap gap-2">{archive.topics.length ? archive.topics.map((topic) => <Link className="rounded-full bg-surface-container-low px-3 py-1.5 font-caption text-caption font-semibold text-text-body hover:text-primary" href={buildDawuhURL({ topic: topic.slug })} key={topic.id}>#{topic.title.replaceAll(' ', '')} ({topic.count})</Link>) : <p className="font-body-sm text-body-sm leading-6 text-text-body">Belum ada topik.</p>}</div>
             </section>
 
             {archive.upcomingEvents.length ? (
@@ -263,7 +262,7 @@ export default async function DawuhPage({ searchParams }: { searchParams: Search
             <section className="rounded-2xl border border-border bg-surface-container-low p-5">
               <ShieldCheck aria-hidden="true" className="size-5 text-primary" />
               <h2 className="mt-3 font-editorial text-headline-sm font-bold text-primary">Konteks &amp; Sumber</h2>
-              <p className="mt-2 font-body-sm text-body-sm leading-6 text-text-body">Setiap catatan menampilkan konteks atau sumber yang diisikan redaksi melalui Payload.</p>
+              <p className="mt-2 font-body-sm text-body-sm leading-6 text-text-body">Setiap catatan menampilkan konteks atau sumber yang diisikan redaksi.</p>
             </section>
           </aside>
         </div>

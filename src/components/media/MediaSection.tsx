@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { MediaCover } from '@/components/media/MediaCover'
 import { HomepageSectionEmptyState } from '@/components/shared/HomepageSectionEmptyState'
 import { SectionHeading } from '@/components/shared/SectionHeading'
-import { getMediaPrimaryURL, getMediaTypeLabel } from '@/lib/media'
+import { getMediaTypeLabel } from '@/lib/media'
 import type { MediaContent } from '@/payload-types'
 
 export function MediaSection({
@@ -26,10 +26,6 @@ export function MediaSection({
     )
   }
 
-  const featuredHref = featured
-    ? getMediaPrimaryURL(featured) || `/media/${featured.slug}`
-    : '/media'
-  const featuredExternal = featured ? Boolean(getMediaPrimaryURL(featured)) : false
 
   return (
     <section aria-labelledby="media-title" className="bg-surface-container-lowest py-space-3xl">
@@ -55,9 +51,7 @@ export function MediaSection({
                 </span>
                 <div>
                   <Link
-                    href={featuredHref}
-                    target={featuredExternal ? '_blank' : undefined}
-                    rel={featuredExternal ? 'noreferrer' : undefined}
+                    href={`/media/${featured.slug}`}
                     className="mb-space-lg grid size-16 place-items-center rounded-full bg-white text-primary transition-transform motion-safe:group-hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5bd66] focus-visible:ring-offset-4 focus-visible:ring-offset-[#0b1c30]"
                     aria-label={`Buka ${featured.title}`}
                   >
@@ -82,7 +76,7 @@ export function MediaSection({
                 <span className="grid size-10 place-items-center rounded-md bg-primary text-primary-foreground"><Podcast className="size-5" aria-hidden="true" /></span>
                 <div>
                   <h3 className="font-headline-sm text-headline-sm font-bold text-primary">Audio &amp; Podcast Terbaru</h3>
-                  <p className="font-body-sm text-body-sm text-text-body">Pilihan terbaru dari arsip Payload</p>
+                  <p className="font-body-sm text-body-sm text-text-body">Rekaman pilihan dari arsip redaksi</p>
                 </div>
               </div>
               <div className="divide-y divide-border">

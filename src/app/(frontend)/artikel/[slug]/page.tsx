@@ -8,6 +8,7 @@ import { ArticleImage } from '@/components/articles/ArticleImage'
 import { AuthorProfile } from '@/components/authors/AuthorProfile'
 import { ShareActions } from '@/components/shared/ShareActions'
 import { RelatedContentSection } from '@/components/shared/RelatedContentSection'
+import { TagLinks } from '@/components/shared/TagLinks'
 import {
   formatArticleDate,
   getArticleBySlug,
@@ -18,6 +19,7 @@ import {
   getTags,
 } from '@/lib/articles'
 import { createPageMetadata, getContentPath, getPublicationDate } from '@/lib/metadata'
+import { getReadingTime } from '@/lib/reading-time'
 
 export const dynamic = 'force-dynamic'
 
@@ -95,8 +97,8 @@ export default async function ArticleDetailPage({ params }: PageProps) {
           ) : null}
 
           <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 border-t border-border pt-5 font-label-sm text-label-sm text-text-body">
-            <span className="inline-flex items-center gap-2"><CalendarDays aria-hidden="true" className="size-4 text-secondary" /> {formatArticleDate(post.publishedAt)}</span>
-            <span className="inline-flex items-center gap-2"><Clock3 aria-hidden="true" className="size-4 text-secondary" /> {post.readingTime || 5} menit baca</span>
+            <span className="inline-flex items-center gap-2"><CalendarDays aria-hidden="true" className="size-4 text-secondary" /> {formatArticleDate(post.publishedAt || post.createdAt)}</span>
+            <span className="inline-flex items-center gap-2"><Clock3 aria-hidden="true" className="size-4 text-secondary" /> {getReadingTime(post)} menit baca</span>
             {authors.length ? authors.map((author) => <AuthorProfile author={author} compact key={author.id} />) : <AuthorProfile compact />}
           </div>
         </div>
@@ -125,8 +127,8 @@ export default async function ArticleDetailPage({ params }: PageProps) {
               {authors.length ? authors.map((author) => <AuthorProfile author={author} key={author.id} />) : <AuthorProfile />}
             </div>
             {tags.length ? (
-              <div className="mt-5 flex flex-wrap gap-2 border-t border-border pt-5">
-                {tags.map((tag) => <span className="rounded-full bg-surface-muted px-2.5 py-1 font-caption text-caption text-text-body" key={tag.id}>#{tag.title.replaceAll(' ', '')}</span>)}
+              <div className="mt-5 border-t border-border pt-5">
+                <TagLinks tags={tags} />
               </div>
             ) : null}
           </aside>
@@ -140,7 +142,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
           archiveHref="/artikel"
           archiveLabel="Lihat semua artikel"
           items={relatedArticles.map((related) => ({
-            date: formatArticleDate(related.publishedAt),
+            date: formatArticleDate(related.publishedAt || related.createdAt),
             description: related.excerpt,
             eyebrow: getCategory(related)?.title || 'Artikel',
             href: `/artikel/${related.slug}`,

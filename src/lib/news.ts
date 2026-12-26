@@ -1,8 +1,9 @@
 import config from '@payload-config'
-import { getPayload, type Where } from 'payload'
+import { getPayload, type Payload, type Where } from 'payload'
 import { cache } from 'react'
 
-import type { Author, Category, Media, News } from '@/payload-types'
+import { decodeSlug } from '@/lib/slug'
+import type { Author, Category, Media, News, Tag } from '@/payload-types'
 
 export const NEWS_PAGE_SIZE = 9
 
@@ -35,6 +36,9 @@ export const getNewsCategory = (record: News) =>
 
 export const getNewsAuthors = (record: News) => record.authors?.filter(isNewsAuthor) ?? []
 
+export const getNewsTags = (record: News) =>
+  record.tags?.filter((tag): tag is Tag => typeof tag === 'object') ?? []
+
 export const getNewsMediaURL = (
   media: News['featuredImage'],
   size: 'card' | 'feature' = 'card',
@@ -43,21 +47,37 @@ export const getNewsMediaURL = (
   return media.sizes?.[size]?.url || media.url || null
 }
 
-export const formatNewsDate = (date?: string | null) => {
-  if (!date) return 'Belum dijadwalkan'
-
-  return new Intl.DateTimeFormat('id-ID', {
+export const formatNewsDate = (date: string) =>
+  new Intl.DateTimeFormat('id-ID', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
     timeZone: 'Asia/Jakarta',
   }).format(new Date(date))
+
+/** Only categories that hold at least one public news record, so no filter leads to an empty list. */
+const getNewsCategories = async (payload: Payload) => {
+  const { docs } = await payload.find({
+    collection: 'news',
+    depth: 1,
+    overrideAccess: false,
+    pagination: false,
+    select: { category: true },
+    where: publishedWhere,
+  })
+  const categories = new Map<number, Category>()
+  for (const { category } of docs) {
+    if (isNewsCategory(category)) categories.set(category.id, category)
+  }
+  return [...categories.values()].sort((a, b) => a.title.localeCompare(b.title, 'id'))
 }
 
 export const getNewsArchive = async ({
+  categorySlug,
   page = 1,
   query,
 }: {
+  categorySlug?: string
   page?: number
   query?: string
 }): Promise<NewsArchive> => {
@@ -74,47 +94,44 @@ export const getNewsArchive = async ({
       })
     }
 
+    const categories = await getNewsCategories(payload)
+    const selectedCategory = categories.find((category) => category.slug === categorySlug)
+    if (selectedCategory) filters.push({ category: { equals: selectedCategory.id } })
+
     const normalizedPage = Math.max(1, page)
-    const [featuredResult, recordsResult, categoriesResult] = await Promise.all([
-      normalizedPage === 1 && !query?.trim()
-        ? payload.find({
-            collection: 'news',
-            depth: 2,
-            limit: 1,
-            overrideAccess: false,
-            pagination: false,
-            sort: '-publishedAt',
-            where: { and: [publishedWhere, { isFeatured: { equals: true } }] },
-          })
-        : Promise.resolve({ docs: [] as News[] }),
-      payload.find({
+    let featured: News | null = null
+
+    // The highlight is left out of every page, not only the first, so later pages do not shift.
+    if (!query?.trim() && !selectedCategory) {
+      const featuredResult = await payload.find({
         collection: 'news',
         depth: 2,
-        limit: NEWS_PAGE_SIZE,
-        overrideAccess: false,
-        page: normalizedPage,
-        sort: '-publishedAt',
-        where: { and: filters },
-      }),
-      payload.find({
-        collection: 'categories',
-        depth: 0,
-        limit: 100,
+        limit: 1,
         overrideAccess: false,
         pagination: false,
-        sort: 'title',
-      }),
-    ])
+        sort: '-publishedAt',
+        where: { and: [publishedWhere, { isFeatured: { equals: true } }] },
+      })
+      featured = featuredResult.docs[0] ?? null
+      if (featured) filters.push({ id: { not_equals: featured.id } })
+    }
 
-    const featured = featuredResult.docs[0] ?? null
-    const records = recordsResult.docs
+    const recordsResult = await payload.find({
+      collection: 'news',
+      depth: 2,
+      limit: NEWS_PAGE_SIZE,
+      overrideAccess: false,
+      page: normalizedPage,
+      sort: '-publishedAt',
+      where: { and: filters },
+    })
 
     return {
-      categories: categoriesResult.docs,
+      categories,
       error: false,
-      featured,
+      featured: normalizedPage === 1 ? featured : null,
       page: recordsResult.page ?? normalizedPage,
-      records,
+      records: recordsResult.docs,
       totalDocs: recordsResult.totalDocs,
       totalPages: recordsResult.totalPages,
     }
@@ -141,7 +158,7 @@ export const getNewsBySlug = cache(async (slug: string) => {
     limit: 1,
     overrideAccess: false,
     pagination: false,
-    where: { and: [publishedWhere, { slug: { equals: slug } }] },
+    where: { and: [publishedWhere, { slug: { equals: decodeSlug(slug) } }] },
   })
 
   return result.docs[0] ?? null
