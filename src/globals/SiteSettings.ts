@@ -1,9 +1,12 @@
 import type { GlobalConfig } from 'payload'
 
+import { isEditor } from '@/access/roles'
+
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   access: {
     read: () => true,
+    update: isEditor,
   },
   fields: [
     {

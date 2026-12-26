@@ -1,12 +1,16 @@
 import type { CollectionConfig } from 'payload'
 
+import { contentAccess, isContributor } from '@/access/roles'
+
 export const Media: CollectionConfig = {
   slug: 'media',
   admin: {
     useAsTitle: 'alt',
   },
   access: {
-    read: () => true,
+    ...contentAccess,
+    // Contributors need images for their drafts.
+    create: isContributor,
   },
   upload: {
     staticDir: 'public/media',

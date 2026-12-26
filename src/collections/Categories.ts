@@ -1,13 +1,13 @@
 import type { CollectionConfig } from 'payload'
 
+import { contentAccess } from '@/access/roles'
+
 export const Categories: CollectionConfig = {
   slug: 'categories',
   admin: {
     useAsTitle: 'title',
   },
-  access: {
-    read: () => true,
-  },
+  access: contentAccess,
   fields: [
     {
       name: 'title',

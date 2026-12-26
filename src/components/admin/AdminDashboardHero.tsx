@@ -1,9 +1,12 @@
+import { hasRole } from '@/access/roles'
+
 type AdminDashboardHeroProps = {
   i18n?: {
     language?: string
   }
   user?: {
     email?: null | string
+    role?: null | string
   } | null
 }
 
@@ -75,6 +78,10 @@ const copy = {
 export default function AdminDashboardHero({ i18n, user }: AdminDashboardHeroProps) {
   const language = i18n?.language === 'en' ? 'en' : 'id'
   const text = copy[language]
+  // Contributors cannot create events, so do not send them to a forbidden page.
+  const actions = text.actions.filter(
+    (action) => !action.href.includes('/events/') || hasRole(user, 'author'),
+  )
 
   return (
     <section className="guskikin-dashboard-hero" aria-labelledby="dashboard-heading">
@@ -93,7 +100,7 @@ export default function AdminDashboardHero({ i18n, user }: AdminDashboardHeroPro
       </div>
 
       <nav className="guskikin-dashboard-actions" aria-label={text.navigation}>
-        {text.actions.map((action, index) => (
+        {actions.map((action, index) => (
           <a className="guskikin-dashboard-actions__item" href={action.href} key={action.href}>
             <span className="guskikin-dashboard-actions__index" aria-hidden="true">
               {String(index + 1).padStart(2, '0')}

@@ -1,13 +1,13 @@
 import type { CollectionConfig } from 'payload'
 
+import { contentAccess } from '@/access/roles'
+
 export const Khazanah: CollectionConfig = {
   slug: 'khazanah',
   admin: {
     useAsTitle: 'title',
   },
-  access: {
-    read: () => true,
-  },
+  access: contentAccess,
   fields: [
     {
       name: 'title',
