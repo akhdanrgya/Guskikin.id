@@ -5,7 +5,7 @@ import { ArrowRight, CalendarDays, Search, SearchX } from 'lucide-react'
 import { createPageMetadata } from '@/lib/metadata'
 import { searchSite, type GlobalSearchResult } from '@/lib/search'
 
-export const metadata: Metadata = createPageMetadata({
+export const generateMetadata = (): Promise<Metadata> => createPageMetadata({
   description: 'Cari artikel, berita, dawuh, agenda, dan media dari seluruh arsip guskikin.id.',
   noIndex: true,
   path: '/cari',

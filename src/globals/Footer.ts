@@ -38,7 +38,7 @@ export const Footer: GlobalConfig = {
       type: 'array',
       label: 'Tautan Lembaga',
       admin: {
-        description: 'Kosongkan untuk memakai tautan bawaan.',
+        description: 'Kolom tambahan di bagian bawah situs. Tidak tampil jika kosong.',
       },
       fields: [
         {

@@ -5,7 +5,7 @@ import { StaticPage, StaticProse } from '@/components/shared/StaticPage'
 import { createPageMetadata } from '@/lib/metadata'
 import { siteContact } from '@/lib/site'
 
-export const metadata: Metadata = createPageMetadata({
+export const generateMetadata = (): Promise<Metadata> => createPageMetadata({
   description: 'Cara redaksi guskikin.id memverifikasi, mengoreksi, dan mengizinkan pemakaian ulang isi situs.',
   path: '/pedoman-media',
   title: 'Pedoman Media',

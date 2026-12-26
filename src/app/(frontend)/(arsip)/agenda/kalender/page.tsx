@@ -20,7 +20,7 @@ type SearchParams = Promise<{ bulan?: string | string[] }>
 
 const weekdays = ['Ahad', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
 
-export const metadata: Metadata = createPageMetadata({
+export const generateMetadata = (): Promise<Metadata> => createPageMetadata({
   description: 'Kalender bulanan pengajian, silaturahmi, dan agenda Gus Kikin.',
   path: '/agenda/kalender',
   title: 'Kalender Agenda',

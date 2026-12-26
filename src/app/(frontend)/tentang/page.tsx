@@ -12,7 +12,7 @@ import Link from 'next/link'
 
 import { createPageMetadata } from '@/lib/metadata'
 
-export const metadata: Metadata = createPageMetadata({
+export const generateMetadata = (): Promise<Metadata> => createPageMetadata({
   description: 'Visi, misi, dan profil orang-orang di balik redaksi guskikin.id.',
   path: '/tentang',
   title: 'Tentang Redaksi',

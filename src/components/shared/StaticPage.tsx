@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 
 type StaticPageProps = {
   children: ReactNode
-  intro: string
+  intro?: string
   title: string
   updatedAt?: { iso: string; label: string }
 }
@@ -24,7 +24,9 @@ export function StaticPage({ children, intro, title, updatedAt }: StaticPageProp
           <h1 className="mt-7 font-editorial text-headline-xl-mobile font-bold leading-[1.1] text-primary lg:text-headline-xl">
             {title}
           </h1>
-          <p className="mt-4 max-w-2xl font-body-lg text-body-lg leading-8 text-text-body">{intro}</p>
+          {intro ? (
+            <p className="mt-4 max-w-2xl font-body-lg text-body-lg leading-8 text-text-body">{intro}</p>
+          ) : null}
           {updatedAt ? (
             <p className="mt-4 font-caption text-caption text-text-body">
               Diperbarui <time dateTime={updatedAt.iso}>{updatedAt.label}</time>
