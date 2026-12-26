@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { draftContentAccess, preventContributorPublish } from '@/access/roles'
+
 export const Posts: CollectionConfig = {
   slug: 'posts',
   labels: {
@@ -12,8 +14,9 @@ export const Posts: CollectionConfig = {
   versions: {
     drafts: true,
   },
-  access: {
-    read: () => true,
+  access: draftContentAccess,
+  hooks: {
+    beforeChange: [preventContributorPublish],
   },
   fields: [
     {

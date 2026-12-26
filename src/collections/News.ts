@@ -1,6 +1,8 @@
 import type { CollectionConfig } from 'payload'
 import { revalidatePath } from 'next/cache'
 
+import { draftContentAccess, preventContributorPublish } from '@/access/roles'
+
 const revalidateNewsPages = (slug?: string | null) => {
   revalidatePath('/berita')
 
@@ -21,10 +23,9 @@ export const News: CollectionConfig = {
   versions: {
     drafts: true,
   },
-  access: {
-    read: () => true,
-  },
+  access: draftContentAccess,
   hooks: {
+    beforeChange: [preventContributorPublish],
     afterChange: [
       ({ doc, previousDoc }) => {
         // A draft may be published after its public URL was already cached as

@@ -1,12 +1,16 @@
 import type { CollectionConfig } from 'payload'
 
+import { contentAccess, isEditor } from '@/access/roles'
+
 export const Pages: CollectionConfig = {
   slug: 'pages',
   admin: {
     useAsTitle: 'title',
   },
   access: {
-    read: () => true,
+    ...contentAccess,
+    create: isEditor,
+    update: isEditor,
   },
   fields: [
     {

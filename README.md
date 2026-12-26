@@ -29,7 +29,6 @@ Frontend tersedia di `http://localhost:3000` dan panel Payload di
 `http://localhost:3000/admin`.
 
 ## Environment
-
 Isi seluruh kredensial melalui `.env`; jangan menyimpan secret di source code.
 Variabel yang dibutuhkan tersedia di `.env.example`:
 
